@@ -1,0 +1,57 @@
+<mat-dialog-content class="option-detail">
+  <p class="option-kind">{{ data.kind }}</p>
+  <h2>{{ data.option['name'] }}</h2>
+  @if (data.option['description']) {
+    <p class="option-description">{{ data.option['description'] }}</p>
+  }
+
+  @if (data.kind === 'Raça' && freeBoostCount > 0) {
+    <section class="ancestry-boost-picker">
+      <h3>Escolha {{ freeBoostCount }} melhoria(s) livre(s)</h3>
+      <p>Melhorias fixas: {{ fixedBoostSummary }}. Selecione atributos diferentes.</p>
+      <mat-form-field appearance="outline" class="ancestry-boost-field">
+        <mat-label>Atributos para as melhorias livres</mat-label>
+        <mat-select aria-label="Atributos para as melhorias livres" [formControl]="freeBoostSelection" multiple>
+          @for (attribute of attributeChoices; track attribute) {
+            <mat-option [value]="attribute" [disabled]="isAttributeDisabled(attribute)">
+              {{ attributeLabels[attribute] }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (freeBoostSelection.invalid) {
+        <p class="boost-count-hint">Escolhidas: {{ freeBoostSelection.value.length }} / {{ freeBoostCount }}</p>
+      }
+    </section>
+  }
+
+  @if (data.kind === 'Classe') {
+    <section class="primary-attribute-picker">
+      <h3>Escolha o atributo primário</h3>
+      <p>Esse atributo é usado pela classe na sua ficha.</p>
+      <mat-form-field appearance="outline" class="ancestry-boost-field">
+        <mat-label>Atributo primário</mat-label>
+        <mat-select aria-label="Atributo primário" [formControl]="primaryAttributeSelection">
+          @for (attribute of primaryAttributeChoices; track attribute) {
+            <mat-option [value]="attribute">{{ attributeLabels[attribute] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </section>
+  }
+
+  <dl>
+    @for (detail of details; track detail.label) {
+      <div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>
+    }
+  </dl>
+</mat-dialog-content>
+<mat-dialog-actions class="option-dialog-actions">
+  <button matButton="outlined" mat-dialog-close>Cancelar</button>
+  <button
+    matButton="filled"
+    [disabled]="(data.kind === 'Raça' && freeBoostSelection.invalid) || (data.kind === 'Classe' && !isPrimaryAttributeAllowed())"
+    [mat-dialog-close]="confirmationResult()">
+    Escolher esta opção
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,33 @@
+<section class="stat-panel skills-panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">TREINAMENTO</p><h2>Perícias</h2></div>
+    <span class="skills-total">{{ skills.length }} perícias</span>
+  </div>
+  <div class="table-scroll">
+    <table class="skills-table">
+      <thead>
+        <tr><th scope="col">Perícia</th><th scope="col">Atributo base</th><th scope="col">Valor</th><th scope="col">Treinamento</th></tr>
+      </thead>
+      <tbody>
+        @for (skill of sortedSkills; track skill.type) {
+          <tr>
+            <th scope="row">{{ skillName(skill.type) }}</th>
+            <td>{{ attributeLabels[skill.baseAttribute] }} ({{ formatModifier(skill.attributeModifier) }})</td>
+            <td class="skill-value">{{ formatModifier(skill.value) }}</td>
+            <td>
+              @if (editing) {
+                <select class="proficiency-select" [value]="proficiencyValues[skill.type]" [attr.aria-label]="'Proficiência em ' + skillName(skill.type)" (change)="updateProficiency(skill.type, $any($event.target).value)">
+                  @for (option of proficiencyOptions; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              } @else {
+                <span class="training-badge" [class.trained]="skill.trained">{{ skill.trained ? 'Treinada' : 'Não treinada' }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

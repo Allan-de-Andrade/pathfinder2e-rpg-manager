@@ -1,39 +1,14 @@
-body{
-    display: flex;
-    flex-direction: column;
-    height:100vh;
-    margin-bottom:0;
-}
-
-main{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-form{
-    display:flex;
-    flex-direction: column;
-    align-items:center;
-    margin-top:8vh;
-    width:75vh;
-    height:75vh;
-    border-radius: 5%;
-    background-color: #f0f0f0;
-}
-a{
-    text-decoration: none;
-    color: black;
-}
-mat-form-field{
-    width:75%;
-}
-p{
-    margin:0px;
-    padding:0px;
-    color:orangered;
-    font-weight: bolder;
-}
-button{
-    width:75%;
-}
+:host { display:grid; min-height:100vh; place-items:center; padding:32px 20px; background:radial-gradient(ellipse at 50% 5%,#e1eff8 0,transparent 52%),#f3f7fb; }
+main { display:grid; width:100%; place-items:center; }
+form { display:flex; width:min(100%,500px); flex-direction:column; align-items:stretch; gap:12px; margin:0; padding:clamp(28px,6vw,52px); border:1px solid var(--line); border-radius:14px; background:#fff; box-shadow:0 14px 40px rgba(32,75,112,.09); }
+form .eyebrow { margin:0 0 -5px; color:#6486a2; font-size:11px; font-weight:800; letter-spacing:.16em; }
+form h1 { margin:0; font:700 clamp(28px,4vw,37px)/1.1 Georgia,serif; }
+.register-intro { margin:0 0 8px; color:var(--muted); }
+mat-form-field { width: 100%; }
+p { margin: -10px 0 4px; color: #ee9d83; font-size: 13px; font-weight: 600; }
+form > h3 { margin:14px 0 -4px; color:var(--muted); text-align:center; font:500 13px 'DM Sans',Arial,sans-serif; }
+form > button { width: 100%; }
+.google-button { display:flex; align-items:center; justify-content:center; gap:10px; }
+.google-mark { color:#4285f4; font-weight:800; }
+.login-link { margin:8px 0 0; color:var(--muted); text-align:center; font-size:13px; }
+.login-link a { color:var(--blue-dark); font-weight:700; text-decoration:none; }

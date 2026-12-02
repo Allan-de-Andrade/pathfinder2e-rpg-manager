@@ -1,13 +1,16 @@
 package com.allan.rpg_manager.domains.characterDomain.services;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.Character;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,6 +19,10 @@ public class AttributeRules {
     //Calcula os modificadores de atributos, ex:8 = -1, 10 = +0, 12 = +1 ...
     public Integer calculateModifier(Integer value){
         return (int) Math.floor(value / 2 - 5);
+    }
+
+    public int calculateExtraSkillsAvailable(CharacterClass characterClass, Map<Attribute, Integer> attributes) {
+        return characterClass.skillsExtra() + calculateModifier(attributes.get(Attribute.INTELLIGENCE));
     }
 
     //Calcula os pontos de vida maximos de personagens considerando a Classe,
@@ -33,12 +40,46 @@ public class AttributeRules {
 
     //calcula os atributos considerando os bônus/debuffers de Ancestralidade,Classe e Bibliografia
     public Map<Attribute,Integer> calculateAttributes(Character character){
-        Map<Attribute,Integer> attributesModifieds = new HashMap<>(character.getAttributes());
+        return calculateAttributes(character, List.of());
+    }
 
-        List<Attribute> bibliographyBonus = character.getBibliography().attributesFixedBuffer();
-        List<Attribute> ancestryBonus = character.getAncestry().attributesBonus();
-        Attribute bibliographyFreeBonus = character.getBibliography().attributeFreeBuffer();
-        Attribute classPrimaryAttribute = character.getCharacterClass().primaryAttribute();
+    public Map<Attribute,Integer> calculateAttributes(Character character, List<Attribute> ancestryFreeBoosts){
+        Attribute primaryAttribute = character.getPrimaryAttribute() == null
+                ? character.getCharacterClass().primaryAttribute()
+                : character.getPrimaryAttribute();
+        return calculateAttributes(
+                character.getAttributes(),
+                character.getAncestry(),
+                character.getBibliography(),
+                primaryAttribute,
+                ancestryFreeBoosts
+        );
+    }
+
+    public Map<Attribute,Integer> calculateAttributes(
+            Map<Attribute,Integer> baseAttributes,
+            Ancestry ancestry,
+            Bibliography bibliography,
+            Attribute primaryAttribute,
+            List<Attribute> ancestryFreeBoosts) {
+        Map<Attribute,Integer> attributesModifieds = new HashMap<>(baseAttributes);
+
+        List<Attribute> bibliographyBonus = bibliography.attributesFixedBuffer();
+        List<Attribute> ancestryBonus = ancestry.attributesBonus() == null
+                ? List.of()
+                : ancestry.attributesBonus();
+        List<Attribute> selectedAncestryBoosts = ancestryFreeBoosts == null ? List.of() : ancestryFreeBoosts;
+        int expectedFreeBoosts = ancestry.attributeFreeBoosts();
+        if (selectedAncestryBoosts.size() != expectedFreeBoosts) {
+            throw new IllegalArgumentException("ancestry requires exactly " + expectedFreeBoosts + " free attribute boosts");
+        }
+        Set<Attribute> uniqueBoosts = new HashSet<>(ancestryBonus);
+        for (Attribute attribute : selectedAncestryBoosts) {
+            if (attribute == null || !uniqueBoosts.add(attribute)) {
+                throw new IllegalArgumentException("ancestry attribute boosts must be distinct");
+            }
+        }
+        Attribute bibliographyFreeBonus = bibliography.attributeFreeBuffer();
 
         for (Attribute attribute : bibliographyBonus)
             returnBonusSum(attributesModifieds, attribute, true);
@@ -47,10 +88,13 @@ public class AttributeRules {
         for(Attribute attribute: ancestryBonus)
             returnBonusSum(attributesModifieds, attribute, true);
 
-        character.getAncestry().attributeDebuffer().ifPresent
+        for (Attribute attribute : selectedAncestryBoosts)
+            returnBonusSum(attributesModifieds, attribute, true);
+
+        ancestry.attributeDebuffer().ifPresent
                 (debuffer-> returnBonusSum(attributesModifieds,debuffer,false));
 
-        returnBonusSum(attributesModifieds,classPrimaryAttribute,true);
+        returnBonusSum(attributesModifieds,primaryAttribute,true);
         returnBonusSum(attributesModifieds,bibliographyFreeBonus,true);
         return attributesModifieds;
     }

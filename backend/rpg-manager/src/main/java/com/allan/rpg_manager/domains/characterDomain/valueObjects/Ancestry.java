@@ -18,6 +18,7 @@ public record Ancestry(
     List<Language> languagesOptional,
     List<Talent> talents,
     List<Attribute> attributesBonus,
+        int attributeFreeBoosts,
     List<Heritage> heritages,
     Optional<Attribute> attributeDebuffer
 ){}

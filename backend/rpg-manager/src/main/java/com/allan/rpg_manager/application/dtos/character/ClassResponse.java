@@ -11,6 +11,7 @@ public record ClassResponse(
         List<TalentResponse> talents,
         Integer healthPoints,
         Attribute primaryAttribute,
+        List<Attribute> allowedPrimaryAttributes,
         List<SkillResponse> fixedSkills,
         Integer skillsExtra
 ) {

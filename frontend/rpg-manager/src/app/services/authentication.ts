@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Router } from '@angular/router';
-import { OAuthEvent, OAuthService } from 'angular-oauth2-oidc';
-import { filter, Observable } from 'rxjs';
+import { OAuthService } from 'angular-oauth2-oidc';
+import { firstValueFrom, Observable } from 'rxjs';
 import { TokenService } from './token/token-service';
 import { User } from '../components/login/User';
 
@@ -19,31 +18,30 @@ const oAuthConfiguration = {
 export class Authentication {
   private readonly googleLoginPendingKey = 'google-login-pending';
   private googleLoginInProgress = false;
+  private readonly oauthReady: Promise<void>;
   
   user_url = "http://localhost:8080/api/user"
   auth_url='http://localhost:8080/api/auth'
 
-  router = inject(Router)
   http = inject(HttpClient)
   tokenService = inject(TokenService)
   constructor(private oauthService: OAuthService) {
-    this.configure();
+    this.oauthReady = this.configure();
   }
 
-  private configure() {
+  private configure(): Promise<void> {
     this.oauthService.configure(oAuthConfiguration);
-    this.oauthService.loadDiscoveryDocumentAndTryLogin().then(() => {
+    const ready = this.oauthService.loadDiscoveryDocumentAndTryLogin().then(async () => {
       if (this.hasPendingGoogleLogin() && this.oauthService.hasValidIdToken()) {
-        this.sendGoogleToken();
+        await this.sendGoogleToken();
       }
     });
-    this.oauthService.events
-        .pipe(filter((event: OAuthEvent) => event.type === 'token_received'))
-        .subscribe(() => {
-          if (this.hasPendingGoogleLogin()) {
-            this.sendGoogleToken();
-          }
-        });
+    return ready;
+  }
+
+  /** Wait until an OAuth callback has been exchanged for the app's own token. */
+  async initialize(): Promise<void> {
+    await this.oauthReady;
   }
   
   register(user: User) {
@@ -61,7 +59,7 @@ export class Authentication {
     this.oauthService.logOut();
   }
 
-  public sendGoogleToken():void {
+  public async sendGoogleToken(): Promise<void> {
     if (this.googleLoginInProgress || !this.hasPendingGoogleLogin()) {
       return
     }
@@ -72,26 +70,27 @@ export class Authentication {
     }
 
     this.googleLoginInProgress = true;
-    this.http
-      .post<{ access_token: string;}>(
+    try {
+      const response = await firstValueFrom(this.http
+      .post<{ access_token: string }>(
         `${this.auth_url}/google-login`,
         { idToken },
         {withCredentials:true}
-      )
-      .subscribe({
-        next: (response) => {
-          this.tokenService.set(response.access_token);
-          this.clearPendingGoogleLogin();
-          this.oauthService.logOut(true);
-          this.router.navigate(['/']);
-        },
+      ));
+      if (!response?.access_token) {
+        throw new Error('A resposta do login Google não contém access_token.');
+      }
 
-        error: (error) => {
-          this.clearPendingGoogleLogin();
-          console.error('Google login failed', error);
-          alert('Erro ao fazer login com Google' );
-        },
-      });
+      this.tokenService.set(response.access_token);
+      this.clearPendingGoogleLogin();
+      this.oauthService.logOut(true);
+    } catch (error) {
+      this.clearPendingGoogleLogin();
+      console.error('Google login failed', error);
+      alert('Erro ao fazer login com Google');
+    } finally {
+      this.googleLoginInProgress = false;
+    }
   }
   
   get isLoggedIn(): boolean {

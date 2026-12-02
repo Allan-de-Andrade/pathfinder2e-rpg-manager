@@ -21,7 +21,7 @@ export class Home implements OnInit{
    private router = inject(Router);
    characterService = inject(CharacterService)
    characters: any[] = [];
-  
+   loadingCharacters = true;
   ngOnInit(): void {
     this.listCharacters();
   }
@@ -30,6 +30,7 @@ export class Home implements OnInit{
     this.characterService.list().subscribe({
       next: (data) => {
         this.characters = data;
+        this.loadingCharacters = false;
         this.cdr.detectChanges()
       },
       error:(err) =>{

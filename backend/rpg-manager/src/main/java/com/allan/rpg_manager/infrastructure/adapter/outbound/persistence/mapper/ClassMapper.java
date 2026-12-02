@@ -38,6 +38,10 @@ public class ClassMapper {
                 : characterClass.talents().stream().map(talentMapper::toEntity).collect(Collectors.toCollection(ArrayList::new)));
         entity.setHealthPoints(characterClass.healthPoints());
         entity.setPrimaryAttribute(characterClass.primaryAttribute());
+        entity.setPrimaryAttributeOptions(characterClass.primaryAttributeOptions() == null
+                ? Collections.emptyList()
+                : new ArrayList<>(characterClass.primaryAttributeOptions()));
+        entity.setFreePrimaryAttribute(characterClass.freePrimaryAttribute());
         entity.setFixedSkills(skillMapper.toSkillMap(characterClass.fixedSkills()));
         entity.setSkillsExtra(characterClass.skillsExtra());
         return entity;
@@ -58,6 +62,10 @@ public class ClassMapper {
                           collect(Collectors.toCollection(ArrayList::new)),
                 entity.getHealthPoints(),
                 entity.getPrimaryAttribute(),
+                entity.getPrimaryAttributeOptions() == null || entity.getPrimaryAttributeOptions().isEmpty()
+                        ? entity.getPrimaryAttribute() == null ? List.of() : List.of(entity.getPrimaryAttribute())
+                        : new ArrayList<>(entity.getPrimaryAttributeOptions()),
+                entity.isFreePrimaryAttribute(),
                 skillMapper.toSkillList(entity.getFixedSkills()),
                 entity.getSkillsExtra()
         );
@@ -71,6 +79,7 @@ public class ClassMapper {
                 talentMapper.domainsToResponses(characterClass.talents()),
                 characterClass.healthPoints(),
                 characterClass.primaryAttribute(),
+                characterClass.allowedPrimaryAttributes(),
                 skillMapper.domainsToResponses(characterClass.fixedSkills()),
                 characterClass.skillsExtra()
         );

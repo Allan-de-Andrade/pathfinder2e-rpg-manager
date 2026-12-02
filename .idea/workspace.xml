@@ -1,20 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
   <component name="ChangeListManager">
     <list default="true" id="3402bcf0-d176-4bf3-8f19-72e664856e40" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/enums/WeaponGroups.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/enums/WeaponTraits.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/valueObjects/equipments/Armour.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/valueObjects/equipments/Equipment.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/valueObjects/equipments/Weapon.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Character.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Character.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/CombatStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/CombatStatus.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Skill.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Skill.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Talent.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/Talent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/enums/SkillProficiency.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/enums/Proficiency.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/services/AttributeRules.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/services/AttributeRules.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/services/TalentRules.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/valueObjects/CharacterClass.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/rpg-manager/src/main/java/com/allan/rpg_manager/domain/valueObjects/CharacterClass.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/angular.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/tsconfig.app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/rpg-manager/tsconfig.spec.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/rpg-manager/tsconfig.spec.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -24,10 +26,81 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 4,
-  "fromUser": false
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "Allan-de-Andrade"
+  }
 }]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/Allan-de-Andrade/pathfinder2e-rpg-manager.git",
+    "accountId": "b1a2a4de-667b-4d38-b84b-c42d164b45f4"
+  }
+}]]></component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0000003969671873" />
+      <entry key="MS500" value="1.0864318344887762" />
+      <entry key="S2" value="2.938571174184664" />
+      <entry key="S5" value="6.381278739082176" />
+      <entry key="S10" value="9.570533628358037" />
+      <entry key="S30" value="13.491368939493437" />
+      <entry key="S60" value="16.619474200036944" />
+      <entry key="M2" value="22.178443938688524" />
+      <entry key="M5" value="31.931292316777398" />
+      <entry key="M10" value="40.63697218064124" />
+      <entry key="M15" value="45.463258506164934" />
+      <entry key="M30" value="51.993310187649904" />
+      <entry key="H1" value="56.126085179547346" />
+      <entry key="H2" value="58.46140947990418" />
+      <entry key="H4" value="59.70407407351984" />
+      <entry key="D1" value="60.78020494703471" />
+      <entry key="W1" value="60.96850601237832" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.8526352673143152" />
+      <entry key="MS500" value="1.054109645909783" />
+      <entry key="S2" value="2.925481369668042" />
+      <entry key="S5" value="6.372322616103785" />
+      <entry key="S10" value="9.56430863170897" />
+      <entry key="S30" value="13.48856369220691" />
+      <entry key="S60" value="16.617733630946184" />
+      <entry key="M2" value="22.177248000406728" />
+      <entry key="M5" value="31.930528232694083" />
+      <entry key="M10" value="40.63642298755162" />
+      <entry key="M15" value="45.462824706379166" />
+      <entry key="M30" value="51.993045671625666" />
+      <entry key="H1" value="56.125937484219875" />
+      <entry key="H2" value="58.461331223401594" />
+      <entry key="H4" value="59.704033766316556" />
+      <entry key="D1" value="60.780198058499124" />
+      <entry key="W1" value="60.968505024029" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4,
+  &quot;fromUser&quot;: false
+}</component>
   <component name="ProjectId" id="3DDNSCEDq8A21w5NQsKuM4cOcaA" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -40,14 +113,26 @@
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "desenvolvimento",
+    "git-widget-placeholder": "master",
     "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.0",
-    "project.structure.side.proportion": "0.0"
+    "project.structure.side.proportion": "0.0",
+    "ts.external.directory.path": "C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.3\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external"
   }
 }]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-ac68fc9d2b05-intellij.indexing.shared.core-IU-263.7307.200" />
+      </set>
+    </attachedChunks>
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="3402bcf0-d176-4bf3-8f19-72e664856e40" name="Changes" comment="" />

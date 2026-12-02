@@ -25,6 +25,7 @@ public class Character {
     private int currentHealth;
     private int level;
     private CharacterClass characterClass;
+    private Attribute primaryAttribute;
     private Ancestry ancestry; //raça do personagem
     private Bibliography bibliography;  //bibliografia (origem) do personagem
     private Map<Attribute, Integer> attributes;
@@ -40,6 +41,7 @@ public class Character {
             String backstory,
             int level,
             Map<Attribute, Integer> attributes,
+            Attribute primaryAttribute,
             Ancestry ancestry,
             CharacterClass characterClass,
             Bibliography bibliography
@@ -52,6 +54,7 @@ public class Character {
         this.backstory = backstory;
         this.level = level;
         this.attributes = attributes;
+        this.primaryAttribute = primaryAttribute;
         this.ancestry = ancestry;
         this.characterClass = characterClass;
         this.bibliography = bibliography;
@@ -59,12 +62,11 @@ public class Character {
         applySkills(characterClass.fixedSkills());
         applySkills(bibliography.skills());
     }
-    public void completeCreation(AttributeRules attributeRules,List<SkillType> skillsExtra){
-        this.attributes = attributeRules.calculateAttributes(this);
+    public void completeCreation(AttributeRules attributeRules,List<SkillType> skillsExtra,List<Attribute> ancestryFreeBoosts){
+        this.attributes = attributeRules.calculateAttributes(this, ancestryFreeBoosts);
         this.maxHealth = attributeRules.calculateMaxHealthPoints(this);
         this.currentHealth = maxHealth;
-        int intelligence = attributeRules.calculateModifier(attributes.get(Attribute.INTELLIGENCE));
-        this.quantitySkillsExtra = characterClass.skillsExtra() + intelligence;
+        this.quantitySkillsExtra = attributeRules.calculateExtraSkillsAvailable(characterClass, attributes);
         applySkillsExtraClass(skillsExtra);
     }
 
@@ -101,7 +103,7 @@ public class Character {
     }
 
     public void setCurrentHealth(int health){
-        if(health <= maxHealth && health > 0){
+        if(health <= maxHealth && health >= 0){
             this.currentHealth = health;
         }
     }

@@ -50,6 +50,9 @@ public class AncestryEntity {
     @Enumerated(EnumType.STRING)
     List<Attribute> attributesBonus;
 
+    @Column(name = "attribute_free_boosts", nullable = false, columnDefinition = "integer default 0")
+    int attributeFreeBoosts;
+
     @Transient
     List<Heritage> heritages;
 

@@ -1,7 +1,6 @@
-<<<<<<< HEAD
 # 🎲 Pathfinder 2e RPG Manager
 
-> ⚠️ **Projeto em desenvolvimento** — funcionalidades ainda sendo construídas. Contribuições e sugestões são bem-vindas!
+> ⚠️ **Projeto em desenvolvimento** — funcionalidades ainda sendo construídas. 
 
 Gerenciador de fichas e combates para o RPG de mesa **Pathfinder 2e**. O objetivo é digitalizar e automatizar as principais mecânicas do sistema, facilitando a vida de jogadores e mestres durante as sessões.
 
@@ -19,7 +18,7 @@ O Pathfinder 2e possui um sistema de regras denso e detalhado. Este projeto nasc
 |---|---|
 | Back-End | Java · Spring Boot |
 | Front-End | Angular |
-| Banco de Dados | MySQL |
+| Banco de Dados | PostGreSQL |
 | Infraestrutura | Docker · Docker Compose |
 
 ---
@@ -60,7 +59,7 @@ docker-compose up
 
 🔨 **Em construção** — este repositório está nos estágios iniciais. As funcionalidades planejadas incluem:
 
-- [ ] Sistema de Usuarios com Autenticação OAuth e Token JWT
+- [V] Sistema de Usuarios com Autenticação OAuth e Token JWT
 - [ ] Criação e edição de fichas de personagem
 - [ ] Motor de combate com controle de turnos e ações
 - [ ] Gerenciamento de condições e efeitos
@@ -72,6 +71,3 @@ docker-compose up
 
 Feito por [Allan Victor](https://github.com/Allan-de-Andrade)  
 📧 allanvictorsilvaandrade@gmail.com
-=======
-# pathfinder2e-rpg-manager
->>>>>>> desenvolvimento

@@ -35,6 +35,7 @@ public class AncestryMapper {
                 ? Collections.emptyList()
                 : ancestry.talents().stream().map(talentMapper::toEntity).collect(Collectors.toCollection(ArrayList::new)));
         entity.setAttributesBonus(ancestry.attributesBonus() == null ? Collections.emptyList() : new ArrayList<>(ancestry.attributesBonus()));
+        entity.setAttributeFreeBoosts(ancestry.attributeFreeBoosts());
         entity.setHeritages(ancestry.heritages() == null ? Collections.emptyList() : new ArrayList<>(ancestry.heritages()));
         entity.setAttributeDebuffer(ancestry.attributeDebuffer().isEmpty() ? null : ancestry.attributeDebuffer().orElse(null));
         return entity;
@@ -57,6 +58,7 @@ public class AncestryMapper {
                         ? Collections.emptyList()
                         : entity.getTalents().stream().map(talentMapper::toDomain).collect(Collectors.toCollection(ArrayList::new)),
                 entity.getAttributesBonus() == null ? Collections.emptyList() : new ArrayList<>(entity.getAttributesBonus()),
+                entity.getAttributeFreeBoosts(),
                 entity.getHeritages() == null ? Collections.emptyList() : new ArrayList<>(entity.getHeritages()),
                 Optional.ofNullable(entity.getAttributeDebuffer())
         );
@@ -71,6 +73,7 @@ public class AncestryMapper {
                 ancestry.languagesDefault(),
                 ancestry.languagesOptional(),
                 ancestry.attributesBonus(),
+                ancestry.attributeFreeBoosts(),
                 ancestry.attributeDebuffer().orElse(null),
                 talentMapper.domainsToResponses(ancestry.talents())
         );

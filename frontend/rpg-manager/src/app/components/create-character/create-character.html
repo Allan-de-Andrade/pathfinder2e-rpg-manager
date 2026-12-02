@@ -1,4 +1,6 @@
-<h1>Criação do Personagem</h1>
+<p class="eyebrow">FORJANDO UM NOVO HERÓI</p>
+<h1>Criação de personagem</h1>
+<p class="page-intro">Defina os primeiros passos da sua próxima grande aventura.</p>
 <section>
   <mat-stepper #stepper linear>
 
@@ -30,35 +32,38 @@
     <mat-step [stepControl]="attributesForm">
       <ng-template matStepLabel>Passo 2: Atributos</ng-template>
 
-      <form [formGroup]="attributesForm">
+      <form [formGroup]="attributesForm" class="attribute-grid">
         <h3>Para escolher os valores dos seus atributos use a seguinte escala:8,10,12,14,16,18</h3>
-        <mat-form-field>
-          <mat-label>Strength</mat-label>
-          <input matInput type="number" placeholder="Digite o valor da força" formControlName="strength" required>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Dexterity</mat-label>
-          <input matInput type="number" placeholder="Digite o valor da destreza" formControlName="dexterity" required>
-        </mat-form-field>
-
-        <mat-form-field>
-          <mat-label>Intelligence</mat-label>
-          <input matInput type="number" placeholder="Digite o valor da inteligência"  formControlName="intelligence" required>
-        </mat-form-field>
-          <mat-form-field>
-          <mat-label>Constitution</mat-label>
-          <input matInput type="number" placeholder="Digite o valor da constituição"  formControlName="constitution"required>
-        </mat-form-field>
-        
-        <mat-form-field>
-          <mat-label>Carisma</mat-label>
-          <input matInput type="number" placeholder="Digite o valor do carisma"  formControlName="charisma" required>
-        </mat-form-field>
-
-        <mat-form-field>
-          <mat-label>Sabedoria</mat-label>
-          <input matInput type="number" placeholder="Digite o valor da sabedoria"  formControlName="wisdom" required>
-        </mat-form-field>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">FOR</span><span>Força</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Força" placeholder="10" formControlName="strength" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">DES</span><span>Destreza</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Destreza" placeholder="10" formControlName="dexterity" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">INT</span><span>Inteligência</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Inteligência" placeholder="10" formControlName="intelligence" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">CON</span><span>Constituição</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Constituição" placeholder="10" formControlName="constitution" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">CAR</span><span>Carisma</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Carisma" placeholder="10" formControlName="charisma" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
+        <label class="attribute-card">
+          <span class="attribute-heading"><span class="attribute-abbreviation">SAB</span><span>Sabedoria</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Valor de Sabedoria" placeholder="10" formControlName="wisdom" required></span>
+          <span class="attribute-hint">PONTUAÇÃO</span>
+        </label>
         
         <div>
           <button mat-button matStepperPrevious>Voltar</button>
@@ -70,10 +75,10 @@
     <mat-step [stepControl]="choicesForm">
       <ng-template matStepLabel>Passo 3: Classes, Raças e Bibliografias</ng-template>
 
-      <form [formGroup]="choicesForm">
+      <form [formGroup]="choicesForm" class="choice-grid">
         <mat-form-field>
           <mat-label>Classe</mat-label>
-          <mat-select required formControlName="classId">
+          <mat-select required formControlName="classId" (selectionChange)="previewOption('class', $event.value)">
             @for (class of classes; track $index) { 
               <mat-option [value]="class.id">
                 {{ class.name }}
@@ -84,7 +89,7 @@
 
         <mat-form-field>
           <mat-label>Raça</mat-label>
-          <mat-select required formControlName="ancestryId">
+          <mat-select required formControlName="ancestryId" (selectionChange)="previewOption('ancestry', $event.value)">
             @for (ancestry of races; track $index) { 
               <mat-option [value]="ancestry.id">
                 {{ ancestry.name }}
@@ -95,7 +100,7 @@
 
         <mat-form-field>
           <mat-label>Bibliografia</mat-label>
-          <mat-select required formControlName="bibliographyId">
+          <mat-select required formControlName="bibliographyId" (selectionChange)="previewOption('bibliography', $event.value)">
             @for (bibliography of bibliographies; track $index) { 
               <mat-option [value]="bibliography.id">
                 {{ bibliography.name }}
@@ -103,6 +108,18 @@
             }
           </mat-select>
         </mat-form-field>
+
+        @if (selectedAncestry; as ancestry) {
+          @if (ancestry.attributeFreeBoosts > 0) {
+            <p class="ancestry-boost-summary">
+              Melhorias livres escolhidas: {{ formatAttributes(choicesForm.controls.ancestryFreeBoosts.value) }}
+              ({{ choicesForm.controls.ancestryFreeBoosts.value?.length ?? 0 }} / {{ ancestry.attributeFreeBoosts }})
+            </p>
+          }
+        }
+        @if (choicesForm.controls.primaryAttribute.value; as primaryAttribute) {
+          <p class="ancestry-boost-summary">Atributo primário: {{ attributeLabels[primaryAttribute] }}</p>
+        }
 
         <div>
           <button mat-button matStepperPrevious>Voltar</button>
@@ -115,17 +132,22 @@
       <ng-template matStepLabel>Passo 4: Pericias Extras</ng-template>
 
       <form [formGroup]="skillsForm">
-        <h3>Escolha as pericias extras que deseja ter</h3>
+        @if (creationPreview; as preview) {
+          <h3>Escolha exatamente {{ preview.extraSkillsAvailable }} perícias extras.</h3>
+          <p class="skill-count">{{ skillsForm.controls.skill.value?.length ?? 0 }} de {{ preview.extraSkillsAvailable }} escolhidas</p>
+        } @else {
+          <h3>Calculando a quantidade de perícias extras...</h3>
+        }
         <mat-chip-listbox aria-label="select your skills" formControlName="skill" multiple>
           @for(skill of skillsAvailable; track $index) {
-            <mat-chip-option [value]="skill">
+            <mat-chip-option [value]="skill" [disabled]="isSkillDisabled(skill)">
               {{ skill }}
             </mat-chip-option>
           }
         </mat-chip-listbox>
         <div>
           <button mat-button matStepperPrevious>Voltar</button>
-          <button mat-button (click)="submitCharacter()">Concluir</button>
+          <button mat-button (click)="submitCharacter()" [disabled]="skillsForm.invalid">Concluir</button>
         </div>
       </form>
     </mat-step>

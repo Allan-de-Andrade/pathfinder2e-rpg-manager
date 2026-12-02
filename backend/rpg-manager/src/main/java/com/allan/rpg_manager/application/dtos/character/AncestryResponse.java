@@ -15,6 +15,7 @@ public record AncestryResponse(
         List<Language> languagesDefault,
         List<Language> languagesOptional,
         List<Attribute> attributesBonus,
+        int attributeFreeBoosts,
         Attribute attributeDebuffer,
         List<TalentResponse> talents
 ) {

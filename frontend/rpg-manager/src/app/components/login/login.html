@@ -1,12 +1,14 @@
 <div id="login-container">
-    <img src="dice.jpg" alt="Dice">
+    <img src="dice.png" alt="Dice">
     <main>
-        <h1>Venha conhecer o PathManager!</h1>
+        <p class="eyebrow">PATHFINDER 2ª EDIÇÃO</p>
+        <h1>Suas aventuras começam aqui.</h1>
+        <p class="auth-intro">Entre para cuidar das suas fichas e manter cada jornada em ordem.</p>
         <form [formGroup]="loginForm">
             <mat-form-field>
                 <mat-label>Email </mat-label>
                 <input matInput type="email" name="email" formControlName="email" required>
-               
+
             </mat-form-field>
             @if(submited && loginForm.get('email')?.hasError('required')){
                 <p>Email requerido</p>
@@ -16,10 +18,10 @@
                 <p>Email invalido</p>
             }
             <mat-form-field>
-                <mat-label>Password</mat-label>
+                <mat-label>Senha</mat-label>
                 <input matInput type="password" name="password" formControlName="password" required>
             </mat-form-field>
-            
+
             @if(submited && loginForm.get('password')?.hasError('required')){
                 <p>Senha requerida</p>
             }
@@ -31,8 +33,8 @@
 
             <button matButton="filled" type="submit" (click)="submit()">Login</button>
         </form>
-        <h3>Ou continue com:</h3>
-        <button matButton="outlined" class=""(click)="auth.loginGoogle()">Google</button>
-        <h3>Não tem uma conta? <a href="/register">Cadastre-se aqui!</a></h3>
+        <h3>Ou continue com</h3>
+        <button matButton="outlined" class="google-button" (click)="auth.loginGoogle()"><span class="google-mark">G</span> Continuar com Google</button>
+        <h3 class="signup-link">Ainda não tem uma conta? <a href="/register">Criar conta</a></h3>
     </main>
 </div>

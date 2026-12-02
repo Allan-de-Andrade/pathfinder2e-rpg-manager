@@ -26,6 +26,10 @@ export class CharacterService {
   listBibliographies():Observable<any>{
     return this.http.get(`${this.search_options}/bibliographies`)
   }
+
+  previewCreation(requestBody: any): Observable<{ extraSkillsAvailable: number }> {
+    return this.http.post<{ extraSkillsAvailable: number }>(`${this.character_url}/creation-preview`, requestBody)
+  }
   
   findById(characterId:string):Observable<any>{ 
     return this.http.get(`${this.character_url}/get/${characterId}`)
@@ -33,6 +37,9 @@ export class CharacterService {
   
   create(requestBody:any):Observable<any>{
     return this.http.post(`${this.character_url}/save`, requestBody)
+  }
+  update(characterId: string, requestBody: any): Observable<any> {
+    return this.http.put(`${this.character_url}/update/${characterId}`, requestBody)
   }
   generateModifiers(attributes:Record<Attribute,Number>){
     return this.http.post(`${this.character_url}/modifiers`,attributes)

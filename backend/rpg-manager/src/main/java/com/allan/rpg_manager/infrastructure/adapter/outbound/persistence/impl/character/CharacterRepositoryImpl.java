@@ -49,7 +49,8 @@ public class CharacterRepositoryImpl implements CharacterRepository {
     public Character update(Character character, Long id) {
         CharacterEntity characterEntity = characterMapper.toEntity(character);
         characterEntity.setId(id);
-        characterRepository.save(characterEntity);
+        UserEntity owner = userRepository.findById(character.getOwnerID()).map(userMapper::toEntity).orElseThrow();
+        characterEntity.setOwner(owner);
         return characterMapper.toDomain(characterRepository.save(characterEntity));
     }
 

@@ -25,12 +25,15 @@ public class CharacterResponse {
     private String bibliographyName;
     private String heritageName;
     private Long classId;
+    private Attribute primaryAttribute;
     private Long ancestryId;
     private Long bibliographyId;
     private Long heritageId;
     private Map<Attribute, Integer> attributes;
     private Map<Attribute,Integer> modifiers;
     private Map<SkillType, Skill> skills = new HashMap<>();
+    private List<SkillDetailResponse> skillDetails = new ArrayList<>();
+    private int extraSkillsAvailable;
     private List<Skill> skillsChoiced = new ArrayList<>(); // pericias extras escolhidas pelo usuario
     private List<Talent> talents = new ArrayList<>();
 }

@@ -3,6 +3,7 @@ package com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
+import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -55,6 +56,10 @@ public class CharacterEntity {
     @ManyToOne
     @JoinColumn(name="class_id")
     private ClassEntity classEntity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "primary_attribute")
+    private Attribute primaryAttribute;
 
     @ElementCollection
     @CollectionTable(

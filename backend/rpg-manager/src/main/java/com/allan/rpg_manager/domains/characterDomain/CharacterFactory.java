@@ -28,11 +28,17 @@ public class CharacterFactory {
             String backstory,
             int level,
             Map<Attribute,Integer> attributes,
+            Attribute primaryAttribute,
+            List<Attribute> ancestryFreeBoosts,
             List<SkillType> skillTypes,
             CharacterClass characterClass,
             Ancestry ancestry,
             Bibliography bibliography
     ) {
+
+        if (!characterClass.allowsPrimaryAttribute(primaryAttribute)) {
+            throw new IllegalArgumentException("selected primary attribute is not allowed for this class");
+        }
 
         Character character = new Character(
                 ownerId,
@@ -40,12 +46,13 @@ public class CharacterFactory {
                 backstory,
                 level,
                 attributes,
+                primaryAttribute,
                 ancestry,
                 characterClass,
                 bibliography
         );
 
-        character.completeCreation(attributeRules,skillTypes);
+        character.completeCreation(attributeRules,skillTypes,ancestryFreeBoosts);
         return character;
     }
 

@@ -1,0 +1,18 @@
+.stat-panel { min-width:0; padding:20px; border:1px solid #e1ebf2; border-radius:11px; background:#fbfdff; }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.panel-heading .eyebrow { margin:0 0 4px; color:#6486a2; font-size:11px; font-weight:800; letter-spacing:.15em; }
+.panel-heading h2 { margin:0; color:#204b70; font:700 23px Georgia,serif; }
+.skills-total { color:#6a8397; font-size:12px; font-weight:700; }
+.table-scroll { overflow-x:auto; border:1px solid #e0e9f0; border-radius:8px; background:#fff; }
+.skills-table { width:100%; border-collapse:collapse; text-align:left; }
+.skills-table thead { background:#edf5fa; }
+.skills-table th,.skills-table td { padding:11px 14px; border-bottom:1px solid #e6edf2; color:#3f596e; font-size:13px; }
+.skills-table thead th { color:#58748a; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.skills-table tbody th { color:#203f58; font-weight:700; }
+.skills-table tbody tr:last-child th,.skills-table tbody tr:last-child td { border-bottom:0; }
+.skills-table tbody tr:hover { background:#f8fbfd; }
+.skills-table .skill-value { color:#246da3; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+.training-badge { display:inline-flex; padding:4px 9px; border:1px solid #dce5eb; border-radius:99px; color:#738493; background:#f5f7f9; font-size:11px; font-weight:700; white-space:nowrap; }
+.training-badge.trained { border-color:#c5e1d3; color:#287454; background:#edf8f1; }
+.proficiency-select { max-width:140px; padding:6px 8px; border:1px solid #cbdce8; border-radius:6px; color:#345b76; background:#fff; font:inherit; }
+@media(max-width:700px) { .stat-panel { padding:15px; } .skills-table { min-width:590px; } .panel-heading h2 { font-size:20px; } }

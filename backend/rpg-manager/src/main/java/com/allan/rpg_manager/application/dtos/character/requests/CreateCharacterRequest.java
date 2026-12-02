@@ -14,5 +14,7 @@ public record CreateCharacterRequest(
      Long classId,
      Long ancestryId,
      Long bibliographyId,
+     Attribute primaryAttribute,
+     List<Attribute> ancestryFreeBoosts,
      List<SkillType> skillsExtra
 ){}

@@ -1,6 +1,8 @@
 package com.allan.rpg_manager.application.services;
 
 import com.allan.rpg_manager.application.dtos.character.requests.CreateCharacterRequest;
+import com.allan.rpg_manager.application.dtos.character.requests.CharacterCreationPreviewRequest;
+import com.allan.rpg_manager.application.dtos.character.CharacterCreationPreviewResponse;
 import com.allan.rpg_manager.application.dtos.character.requests.UpdateCharacterRequest;
 import com.allan.rpg_manager.application.port.in.character.CharacterUseCase;
 import com.allan.rpg_manager.application.port.out.character.*;
@@ -86,6 +88,8 @@ public class CharacterService implements CharacterUseCase {
                 request.backstory(),
                 request.level(),
                 request.attributes(),
+                request.primaryAttribute(),
+                request.ancestryFreeBoosts(),
                 request.skillsExtra(),
                 characterClass,
                 ancestry,
@@ -94,6 +98,36 @@ public class CharacterService implements CharacterUseCase {
 
         characterRepository.save(character);
         return character;
+    }
+
+    @Override
+        public CharacterCreationPreviewResponse previewCreation(CharacterCreationPreviewRequest request) {
+            if (request == null || request.attributes() == null || request.attributes().size() != Attribute.values().length
+                    || request.attributes().values().stream().anyMatch(Objects::isNull)) {
+                throw new IllegalArgumentException("all base attributes are required for creation preview");
+            }
+
+            CharacterClass characterClass = classRepository.findById(request.classId())
+                    .orElseThrow(() -> new IllegalArgumentException("Class not found"));
+            Ancestry ancestry = ancestryRepository.findById(request.ancestryId())
+                    .orElseThrow(() -> new IllegalArgumentException("Ancestry not found"));
+            Bibliography bibliography = bibliographyRepository.findById(request.bibliographyId())
+                    .orElseThrow(() -> new IllegalArgumentException("Bibliography not found"));
+
+            if (!characterClass.allowsPrimaryAttribute(request.primaryAttribute())) {
+                throw new IllegalArgumentException("selected primary attribute is not allowed for this class");
+            }
+
+            Map<Attribute, Integer> finalAttributes = attributeRules.calculateAttributes(
+                    request.attributes(),
+                    ancestry,
+                    bibliography,
+                    request.primaryAttribute(),
+                    request.ancestryFreeBoosts()
+        );
+        return new CharacterCreationPreviewResponse(
+                attributeRules.calculateExtraSkillsAvailable(characterClass, finalAttributes)
+        );
     }
 
     @Override
@@ -107,32 +141,38 @@ public class CharacterService implements CharacterUseCase {
         else if (!verifyCharacter.get().getOwnerID().equals(user_id))
             throw new AccessDeniedException("you can't update a character it's not yours");
         else {
-            CharacterClass characterClass = classRepository.findById(request.classId())
-                    .orElseThrow(() -> new IllegalArgumentException("Class not found"));
-            Ancestry ancestry = ancestryRepository.findById(request.ancestryId())
-                    .orElseThrow(() -> new IllegalArgumentException("Ancestry not found"));
-            Bibliography bibliography = bibliographyRepository.findById(request.bibliographyId())
-                    .orElseThrow(() -> new IllegalArgumentException("Bibliography not found"));
+            if (request.level() < 1) throw new IllegalArgumentException("Level must be at least 1");
+            if (request.attributes() == null || request.attributes().size() != Attribute.values().length
+                    || request.attributes().values().stream().anyMatch(Objects::isNull)) {
+                throw new IllegalArgumentException("all six attributes are required");
+            }
+            if (request.skills() == null || request.skills().size() != SkillType.values().length
+                    || request.skills().stream().anyMatch(skill -> skill == null || skill.getType() == null || skill.getProficiency() == null)
+                    || request.skills().stream().map(Skill::getType).distinct().count() != SkillType.values().length) {
+                throw new IllegalArgumentException("all skills must be supplied exactly once");
+            }
 
-            List<SkillType> skillTypes = request.skills().stream()
-                    .map(Skill::getType)
-                    .toList();
+            Character character = verifyCharacter.get();
+            character.setName(request.name());
+            character.setBackstory(request.backstory());
+            character.setLevel(request.level());
+            character.setAttributes(new EnumMap<>(request.attributes()));
+            character.setSkills(request.skills().stream().collect(java.util.stream.Collectors.toMap(
+                    Skill::getType,
+                    skill -> new Skill(skill.getType(), skill.getProficiency()),
+                    (first, ignored) -> first,
+                    () -> new EnumMap<>(SkillType.class)
+            )));
+            character.applySkills(character.getCharacterClass().fixedSkills());
+            character.applySkills(character.getBibliography().skills());
 
-            Character character = characterFactory.create(
-                    user_id,
-                    request.name(),
-                    request.backstory(),
-                    request.level(),
-                    request.attributes(),
-                    skillTypes,
-                    characterClass,
-                    ancestry,
-                    bibliography
-            );
-
-            character.applySkills(request.skills());
-            characterRepository.save(character);
-            return character;
+            int recalculatedMaxHealth = attributeRules.calculateMaxHealthPoints(character);
+            character.setMaxHealth(recalculatedMaxHealth);
+            character.setCurrentHealth(Math.max(0, Math.min(request.currentHealth(), recalculatedMaxHealth)));
+            character.setQuantitySkillsExtra(attributeRules.calculateExtraSkillsAvailable(
+                    character.getCharacterClass(), character.getAttributes()
+            ));
+            return characterRepository.update(character, c_id);
         }
     }
 

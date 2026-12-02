@@ -38,6 +38,15 @@ public class ClassEntity {
     Attribute primaryAttribute;
 
     @ElementCollection
+    @CollectionTable(name = "class_primary_attribute_options", joinColumns = @JoinColumn(name = "class_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "attribute")
+    List<Attribute> primaryAttributeOptions;
+
+    @Column(name = "free_primary_attribute", nullable = false, columnDefinition = "boolean default false")
+    boolean freePrimaryAttribute;
+
+    @ElementCollection
     @CollectionTable(name = "class_fixed_skills", joinColumns = @JoinColumn(name = "class_id"))
     @MapKeyEnumerated(EnumType.STRING)
     @MapKeyColumn(name = "skill")

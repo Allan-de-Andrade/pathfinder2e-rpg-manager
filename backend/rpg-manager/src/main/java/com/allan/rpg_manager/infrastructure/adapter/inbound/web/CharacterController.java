@@ -1,7 +1,10 @@
 package com.allan.rpg_manager.infrastructure.adapter.inbound.web;
 
 import com.allan.rpg_manager.application.dtos.character.requests.CreateCharacterRequest;
+import com.allan.rpg_manager.application.dtos.character.requests.UpdateCharacterRequest;
+import com.allan.rpg_manager.application.dtos.character.requests.CharacterCreationPreviewRequest;
 import com.allan.rpg_manager.application.dtos.character.CharacterResponse;
+import com.allan.rpg_manager.application.dtos.character.CharacterCreationPreviewResponse;
 import com.allan.rpg_manager.application.port.in.character.CharacterUseCase;
 import com.allan.rpg_manager.application.port.in.security.AuthenticatedUserPort;
 import com.allan.rpg_manager.domains.characterDomain.Character;
@@ -52,12 +55,25 @@ public class CharacterController {
         return ResponseEntity.ok(modifiers);
     }
 
+    @PostMapping("/creation-preview")
+    public ResponseEntity<CharacterCreationPreviewResponse> previewCreation(@RequestBody CharacterCreationPreviewRequest request) {
+        return ResponseEntity.ok(characterUseCase.previewCreation(request));
+    }
+
     @PostMapping("/save")
     public ResponseEntity<CharacterResponse> save(@RequestBody CreateCharacterRequest request, Authentication authentication) {
         UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
         Character character = characterUseCase.newCharacter(request, userId);
         CharacterResponse characterResponse = characterMapper.domainToResponse(character);
         return ResponseEntity.status(HttpStatus.CREATED).body(characterResponse);
+    }
+    @PutMapping("/update/{characterId}")
+    public ResponseEntity<CharacterResponse> update(@PathVariable Long characterId,
+                                                     @RequestBody UpdateCharacterRequest request,
+                                                     Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        Character character = characterUseCase.update(request, characterId, userId);
+        return ResponseEntity.ok(characterMapper.domainToResponse(character));
     }
     @DeleteMapping("/delete/{idCharacter}")
     public ResponseEntity<Void> delete(@PathVariable Long idCharacter,Authentication authentication) throws AccessDeniedException {

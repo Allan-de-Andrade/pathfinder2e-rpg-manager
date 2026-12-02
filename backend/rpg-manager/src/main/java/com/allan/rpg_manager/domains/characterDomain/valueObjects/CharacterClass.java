@@ -13,7 +13,19 @@ public record CharacterClass(
     List<Talent> talents,
     Integer healthPoints,
     Attribute primaryAttribute,
+    List<Attribute> primaryAttributeOptions,
+    boolean freePrimaryAttribute,
     List<Skill> fixedSkills,
     Integer skillsExtra
-)
-{}
+) {
+    public List<Attribute> allowedPrimaryAttributes() {
+        if (freePrimaryAttribute) return List.of(Attribute.values());
+        return primaryAttributeOptions == null || primaryAttributeOptions.isEmpty()
+                ? primaryAttribute == null ? List.of() : List.of(primaryAttribute)
+                : primaryAttributeOptions;
+    }
+
+    public boolean allowsPrimaryAttribute(Attribute selected) {
+        return selected != null && allowedPrimaryAttributes().contains(selected);
+    }
+}
