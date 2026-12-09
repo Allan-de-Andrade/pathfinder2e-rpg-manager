@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -11,18 +11,20 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { Attribute } from '../../models/Attributes';
 
-export type OptionDialogKind = 'Classe' | 'Raça' | 'Bibliografia';
+export type OptionDialogKind = 'Class' | 'Ancestry' | 'Background';
 
 export interface OptionDetailDialogData {
   option: Record<string, any>;
   kind: OptionDialogKind;
   ancestryFreeBoosts?: Attribute[];
   primaryAttribute?: Attribute | null;
+  bibliographyAttribute?: Attribute | null;
 }
 
 export interface OptionDetailDialogResult {
   ancestryFreeBoosts: Attribute[];
   primaryAttribute: Attribute | null;
+  bibliographyAttribute: Attribute | null;
 }
 
 @Component({
@@ -45,12 +47,12 @@ export class OptionDetailDialog {
   readonly data = inject(MAT_DIALOG_DATA) as OptionDetailDialogData;
   readonly attributeChoices = Object.values(Attribute);
   readonly attributeLabels: Record<Attribute, string> = {
-    [Attribute.STRENGTH]: 'Força',
-    [Attribute.DEXTERITY]: 'Destreza',
-    [Attribute.CONSTITUTION]: 'Constituição',
-    [Attribute.INTELLIGENCE]: 'Inteligência',
-    [Attribute.WISDOM]: 'Sabedoria',
-    [Attribute.CHARISMA]: 'Carisma',
+    [Attribute.STRENGTH]: 'Strength',
+    [Attribute.DEXTERITY]: 'Dexterity',
+    [Attribute.CONSTITUTION]: 'Constitution',
+    [Attribute.INTELLIGENCE]: 'Intelligence',
+    [Attribute.WISDOM]: 'Wisdom',
+    [Attribute.CHARISMA]: 'Charisma',
   };
 
   readonly freeBoostSelection = new FormControl<Attribute[]>(this.data.ancestryFreeBoosts ?? [], {
@@ -66,6 +68,7 @@ export class OptionDetailDialog {
     }],
   });
   readonly primaryAttributeSelection = new FormControl<Attribute | null>(this.initialPrimaryAttribute);
+  readonly bibliographyAttributeSelection = new FormControl<Attribute | null>(this.data.bibliographyAttribute ?? null);
 
   get freeBoostCount(): number {
     return Number(this.data.option['attributeFreeBoosts'] ?? 0);
@@ -95,7 +98,7 @@ export class OptionDetailDialog {
   get fixedBoostSummary(): string {
     return this.fixedBoosts.length
       ? this.fixedBoosts.map(attribute => this.attributeLabels[attribute]).join(', ')
-      : 'nenhuma';
+      : 'None';
   }
 
   isAttributeDisabled(attribute: Attribute): boolean {
@@ -108,6 +111,7 @@ export class OptionDetailDialog {
     return {
       ancestryFreeBoosts: this.freeBoostSelection.value,
       primaryAttribute: this.primaryAttributeSelection.value,
+      bibliographyAttribute: this.bibliographyAttributeSelection.value,
     };
   }
 

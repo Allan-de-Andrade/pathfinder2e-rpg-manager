@@ -23,6 +23,7 @@ export class Home implements OnInit{
    characters: any[] = [];
    loadingCharacters = true;
   ngOnInit(): void {
+    this.cdr.detectChanges();
     this.listCharacters();
   }
 

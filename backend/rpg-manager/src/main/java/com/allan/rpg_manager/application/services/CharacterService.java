@@ -12,9 +12,11 @@ import com.allan.rpg_manager.domains.characterDomain.Skill;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
+import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.InventoryItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -30,13 +32,15 @@ public class CharacterService implements CharacterUseCase {
     private final CharacterClassRepository classRepository;
     private final AncestryRepository ancestryRepository;
     private final BibliographyRepository bibliographyRepository;
+    private final ArmourRules armourRules;
 
-    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository) {
+    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository, ArmourRules armourRules) {
         this.characterFactory = characterFactory;
         this.characterRepository = characterRepository;
         this.classRepository = classRepository;
         this.ancestryRepository = ancestryRepository;
         this.bibliographyRepository = bibliographyRepository;
+        this.armourRules = armourRules;
     }
 
     @Override
@@ -114,7 +118,7 @@ public class CharacterService implements CharacterUseCase {
             Bibliography bibliography = bibliographyRepository.findById(request.bibliographyId())
                     .orElseThrow(() -> new IllegalArgumentException("Bibliography not found"));
 
-            if (!characterClass.allowsPrimaryAttribute(request.primaryAttribute())) {
+            if (characterClass.allowsPrimaryAttribute(request.primaryAttribute())) {
                 throw new IllegalArgumentException("selected primary attribute is not allowed for this class");
             }
 
@@ -133,46 +137,51 @@ public class CharacterService implements CharacterUseCase {
     @Override
     public Character update(UpdateCharacterRequest request, Long c_id, UUID user_id) throws AccessDeniedException {
         Optional<Character> verifyCharacter = characterRepository.findById(c_id);
+        verifyUpdateRequest(request, verifyCharacter, user_id);
+
+        Character character = verifyCharacter.get();
+        character.setName(request.name());
+        character.setBackstory(request.backstory());
+        character.setLevel(request.level());
+        character.setAttributes(new EnumMap<>(request.attributes()));
+        character.setSkills(request.skills().stream().collect(java.util.stream.Collectors.toMap(
+                Skill::getType,
+                skill -> new Skill(skill.getType(), skill.getProficiency()),
+                (first, ignored) -> first,
+                () -> new EnumMap<>(SkillType.class)
+        )));
+        character.applySkills(character.getCharacterClass().fixedSkills());
+        character.applySkills(character.getBibliography().skills());
+
+        int recalculatedMaxHealth = attributeRules.calculateMaxHealthPoints(character);
+        character.setMaxHealth(recalculatedMaxHealth);
+        character.setCurrentHealth(Math.clamp(request.currentHealth(), 0, recalculatedMaxHealth));
+        return characterRepository.update(character, c_id);
+    }
+
+    private void verifyUpdateRequest(UpdateCharacterRequest request, Optional<Character> verifyCharacter,UUID user_id) throws AccessDeniedException {
 
         if (request == null)
             throw new IllegalArgumentException("request can't be null");
-        else if (verifyCharacter.isEmpty())
+
+        if (verifyCharacter.isEmpty())
             throw new IllegalArgumentException("can't found character with this id");
-        else if (!verifyCharacter.get().getOwnerID().equals(user_id))
+
+        if (!verifyCharacter.get().getOwnerID().equals(user_id))
             throw new AccessDeniedException("you can't update a character it's not yours");
-        else {
-            if (request.level() < 1) throw new IllegalArgumentException("Level must be at least 1");
-            if (request.attributes() == null || request.attributes().size() != Attribute.values().length
-                    || request.attributes().values().stream().anyMatch(Objects::isNull)) {
-                throw new IllegalArgumentException("all six attributes are required");
-            }
-            if (request.skills() == null || request.skills().size() != SkillType.values().length
-                    || request.skills().stream().anyMatch(skill -> skill == null || skill.getType() == null || skill.getProficiency() == null)
-                    || request.skills().stream().map(Skill::getType).distinct().count() != SkillType.values().length) {
-                throw new IllegalArgumentException("all skills must be supplied exactly once");
-            }
 
-            Character character = verifyCharacter.get();
-            character.setName(request.name());
-            character.setBackstory(request.backstory());
-            character.setLevel(request.level());
-            character.setAttributes(new EnumMap<>(request.attributes()));
-            character.setSkills(request.skills().stream().collect(java.util.stream.Collectors.toMap(
-                    Skill::getType,
-                    skill -> new Skill(skill.getType(), skill.getProficiency()),
-                    (first, ignored) -> first,
-                    () -> new EnumMap<>(SkillType.class)
-            )));
-            character.applySkills(character.getCharacterClass().fixedSkills());
-            character.applySkills(character.getBibliography().skills());
+        if (request.level() < 1)
+            throw new IllegalArgumentException("Level must be at least 1");
 
-            int recalculatedMaxHealth = attributeRules.calculateMaxHealthPoints(character);
-            character.setMaxHealth(recalculatedMaxHealth);
-            character.setCurrentHealth(Math.max(0, Math.min(request.currentHealth(), recalculatedMaxHealth)));
-            character.setQuantitySkillsExtra(attributeRules.calculateExtraSkillsAvailable(
-                    character.getCharacterClass(), character.getAttributes()
-            ));
-            return characterRepository.update(character, c_id);
+        if (request.attributes() == null || request.attributes().size() != Attribute.values().length
+                || request.attributes().values().stream().anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("all six attributes are required");
+        }
+
+        if (request.skills() == null || request.skills().size() != SkillType.values().length
+                || request.skills().stream().anyMatch(skill -> skill == null || skill.getType() == null || skill.getProficiency() == null)
+                || request.skills().stream().map(Skill::getType).distinct().count() != SkillType.values().length) {
+            throw new IllegalArgumentException("all skills must be supplied exactly once");
         }
     }
 
@@ -186,5 +195,47 @@ public class CharacterService implements CharacterUseCase {
         } else {
             characterRepository.delete(idDelete);
         }
+    }
+
+    @Override
+    public Character buyArmour(Long characterId, String armourId, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        armourRules.buyArmour(character, armourId);
+        return characterRepository.update(character, characterId);
+    }
+
+    @Override
+    public Character equipArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        armourRules.equipArmour(character, inventoryIndex);
+        return characterRepository.update(character, characterId);
+    }
+
+    @Override
+    public Character unequipArmour(Long characterId, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        armourRules.unequipArmour(character);
+        return characterRepository.update(character, characterId);
+    }
+
+    @Override
+    public Character removeArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        armourRules.removeArmour(character, inventoryIndex);
+        return characterRepository.update(character, characterId);
+    }
+
+    @Override
+    public Character removeInventoryItem(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        character.removeInventoryItem(inventoryIndex);
+        return characterRepository.update(character, characterId);
+    }
+
+    @Override
+    public Character addInventoryItem(Long characterId, String name, double bulk, UUID userId) throws AccessDeniedException {
+        Character character = findById(userId, characterId);
+        character.addItem(new InventoryItem(name, bulk));
+        return characterRepository.update(character, characterId);
     }
 }

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+﻿import {Component, inject} from '@angular/core';
 import {AbstractControl, FormBuilder, ValidationErrors, Validators, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 import {MatButtonModule} from '@angular/material/button';
@@ -137,6 +137,7 @@ export class CreateCharacter {
     ancestryId: ['', Validators.required],
     bibliographyId: ['', Validators.required],
     primaryAttribute: this._formBuilder.control<Attribute | null>(null, Validators.required),
+    bibliographyAttribute: this._formBuilder.control<Attribute | null>(null),
     ancestryFreeBoosts: this._formBuilder.control<Attribute[]>([]),
   });
 
@@ -150,16 +151,16 @@ export class CreateCharacter {
   });
 
   readonly attributeLabels: Record<Attribute, string> = {
-    [Attribute.STRENGTH]: 'Força',
-    [Attribute.DEXTERITY]: 'Destreza',
-    [Attribute.CONSTITUTION]: 'Constituição',
-    [Attribute.INTELLIGENCE]: 'Inteligência',
-    [Attribute.WISDOM]: 'Sabedoria',
-    [Attribute.CHARISMA]: 'Carisma',
+    [Attribute.STRENGTH]: 'Strength',
+    [Attribute.DEXTERITY]: 'Dexterity',
+    [Attribute.CONSTITUTION]: 'Constitution',
+    [Attribute.INTELLIGENCE]: 'Intelligence',
+    [Attribute.WISDOM]: 'Wisdom',
+    [Attribute.CHARISMA]: 'Charisma',
   };
 
   formatAttributes(attributes: Attribute[] | null | undefined): string {
-    return attributes?.length ? attributes.map(attribute => this.attributeLabels[attribute]).join(', ') : 'nenhuma';
+    return attributes?.length ? attributes.map(attribute => this.attributeLabels[attribute]).join(', ') : 'None';
   }
 
   get selectedAncestry(): AncestryOption | undefined {
@@ -177,7 +178,7 @@ export class CreateCharacter {
     this.skillsForm.controls.skill.updateValueAndValidity({ emitEvent: false });
   }
 
-  private refreshCreationPreview(): void {
+  public refreshCreationPreview(): void {
     const classId = this.choicesForm.controls.classId.value;
     const ancestryId = this.choicesForm.controls.ancestryId.value;
     const bibliographyId = this.choicesForm.controls.bibliographyId.value;
@@ -207,6 +208,7 @@ export class CreateCharacter {
       bibliographyId: Number(bibliographyId),
       primaryAttribute,
       ancestryFreeBoosts: this.choicesForm.controls.ancestryFreeBoosts.value ?? [],
+      bibliographyAttribute: this.choicesForm.controls.bibliographyAttribute.value,
     }).subscribe({
       next: preview => {
         if (requestId !== this.previewRequestId) return;
@@ -230,12 +232,13 @@ export class CreateCharacter {
     const control = this.choicesForm.get(controlName);
     control?.setValue(this.confirmedOptions[kind]);
 
-    const kindLabel: OptionDialogKind = kind === 'class' ? 'Classe' : kind === 'ancestry' ? 'Raça' : 'Bibliografia';
+    const kindLabel: OptionDialogKind = kind === 'class' ? 'Class' : kind === 'ancestry' ? 'Ancestry' : 'Background';
     const ref = this.dialog.open<OptionDetailDialog, {
       option: Record<string, any>;
       kind: OptionDialogKind;
       primaryAttribute: Attribute | null;
       ancestryFreeBoosts: Attribute[];
+      bibliographyAttribute: Attribute | null;
     }, OptionDetailDialogResult>(OptionDetailDialog, {
       width: 'min(560px, calc(100vw - 32px))',
       maxWidth: '560px',
@@ -248,7 +251,10 @@ export class CreateCharacter {
           : kind === 'class' ? option.primaryAttribute : null,
         ancestryFreeBoosts: kind === 'ancestry' && Number(option.id) === Number(this.confirmedOptions.ancestry)
           ? this.choicesForm.controls.ancestryFreeBoosts.value ?? []
-          : []
+          : [],
+        bibliographyAttribute: kind === 'bibliography' && Number(option.id) === Number(this.confirmedOptions.bibliography)
+          ? this.choicesForm.controls.bibliographyAttribute.value
+          : null
       }
     });
 
@@ -265,12 +271,23 @@ export class CreateCharacter {
           this.choicesForm.controls.ancestryFreeBoosts.setValue(confirmed.ancestryFreeBoosts ?? []);
           this.choicesForm.controls.ancestryFreeBoosts.updateValueAndValidity({ emitEvent: false });
         }
+        if (kind === 'bibliography') {
+          this.choicesForm.controls.bibliographyAttribute.setValue(confirmed.bibliographyAttribute);
+          this.choicesForm.controls.bibliographyAttribute.markAsDirty();
+        }
         this.refreshCreationPreview();
       }
     });
   }
 
   submitCharacter() {
+    if (!(this.attributesForm.valid && this.basicInfoForm.valid && this.choicesForm.valid && this.skillsForm.valid)) {
+      this.basicInfoForm.markAllAsTouched();
+      this.attributesForm.markAllAsTouched();
+      this.choicesForm.markAllAsTouched();
+      this.skillsForm.markAllAsTouched();
+      return;
+    }
     if(this.attributesForm.valid && this.basicInfoForm.valid && this.choicesForm.valid && this.skillsForm.valid){
       let attributes: Record<Attribute, number> = {
         [Attribute.STRENGTH]: Number(this.attributesForm.value.strength),
@@ -292,7 +309,8 @@ export class CreateCharacter {
         this.choicesForm.value.primaryAttribute!,
         attributes,
         skills,
-        this.choicesForm.value.ancestryFreeBoosts ?? []
+        this.choicesForm.value.ancestryFreeBoosts ?? [],
+        this.choicesForm.value.bibliographyAttribute ?? null
       )
 
       this.service.create(character).subscribe({

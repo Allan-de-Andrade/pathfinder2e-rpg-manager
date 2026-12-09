@@ -1,28 +1,28 @@
 <header class="site-header">
-    <a class="brand" href="/" aria-label="Path Manager, início"><span class="brand-mark">✦</span><span>Path<span>Manager</span></span></a>
-    <span class="header-note">Seu refúgio para aventuras em Golarion</span>
+    <a class="brand" href="/" aria-label="Path Manager, home"><span class="brand-mark">✦</span><span>Path<span>Manager</span></span></a>
+    <span class="header-note">Your home for adventures in Golarion</span>
 </header>
 
 <main>
     <section>
         <header id="header-characters">
-            <div><p class="eyebrow">DIÁRIO DE AVENTURAS</p><h1>Seus personagens</h1><p class="section-intro">Cada grande jornada começa com um herói.</p></div>
-            <button matButton="filled" (click)="createCharacter()"><span aria-hidden="true">＋</span> Criar personagem</button>
+            <div><p class="eyebrow">ADVENTURE JOURNAL</p><h1>Your Characters</h1><p class="section-intro">Every great journey begins with a hero.</p></div>
+            <button matButton="filled" (click)="createCharacter()"><span aria-hidden="true">＋</span> Create Character</button>
         </header>
          @if(loadingCharacters){
             <div id="loading">
                 <mat-progress-spinner [mode]="'indeterminate'"></mat-progress-spinner>
-                <h2>Preparando suas fichas...</h2>
+                <h2>Preparing your character sheets...</h2>
 
             </div>
         }
         @if (characters.length === 0 && !loadingCharacters) {
             <div id="loading" class="empty-state">
                 <span class="empty-sigil" aria-hidden="true">✧</span>
-                <p class="eyebrow">UMA NOVA JORNADA</p>
-                <h1>Sua história começa aqui</h1>
-                <p>Crie seu primeiro personagem e prepare-se para a aventura.</p>
-                <button matButton="filled" (click)="createCharacter()">Criar primeiro personagem</button>
+                <p class="eyebrow">A NEW JOURNEY</p>
+                <h1>Your story starts here</h1>
+                <p>Create your first character and get ready for adventure.</p>
+                <button matButton="filled" (click)="createCharacter()">Create Your First Character</button>
             </div>
         }
 
@@ -37,15 +37,15 @@
                 </mat-card-header>
 
                 <mat-card-content>
-                    <div class="character-tags"><span>Nível {{ character.level }}</span></div>
-                    <h3><span>Classe</span>{{character.className}}</h3>
-                    <h3><span>Ancestralidade</span>{{character.ancestryName}}</h3>
-                    <h3><span>Antecedente</span>{{ character.bibliographyName }}</h3>
-                    <h3 class="health-line"><span>Pontos de vida</span> PV {{ character.currentHealth }} / {{ character.maxHealth }}</h3>
+                    <div class="character-tags"><span>Level {{ character.level }}</span></div>
+                    <h3><span>Class</span>{{character.className}}</h3>
+                    <h3><span>Ancestry</span>{{character.ancestryName}}</h3>
+                    <h3><span>Background</span>{{ character.bibliographyName }}</h3>
+                    <h3 class="health-line"><span>Hit Points</span> {{ character.currentHealth }} / {{ character.maxHealth }}</h3>
                 </mat-card-content>
 
                 <mat-card-actions>
-                    <button matButton="filled" (click)="getFullCharacter(character.id)">Abrir ficha <span aria-hidden="true">↗</span></button>
+                    <button matButton="filled" (click)="getFullCharacter(character.id)">Open Character Sheet <span aria-hidden="true">↗</span></button>
                 </mat-card-actions>
             </mat-card>
             }
@@ -54,5 +54,5 @@
 </main>
 
 <footer>
-    <p>Feito por aventureiros, para aventureiros. Pathfinder é uma marca de seus respectivos proprietários.</p>
+    <p>Made by adventurers, for adventurers. Pathfinder is a trademark of its respective owners.</p>
 </footer>

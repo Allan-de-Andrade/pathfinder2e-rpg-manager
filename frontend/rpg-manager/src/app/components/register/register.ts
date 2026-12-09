@@ -45,14 +45,14 @@ export class Register {
     },
     error:(err)=>{
       if(err.status === 409){
-        alert("Usuário com esse email já existente")
+        alert("A user with this email already exists")
         return
       }
       else if(err.status === 400){
-        alert("Dados inválidos")
+        alert("Invalid information")
         return
       }
-      alert("Erro ao registrar o usuário: " + err.error.message)
+      alert("Could not register user: " + err.error.message)
     }
   })
   }

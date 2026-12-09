@@ -48,3 +48,89 @@ button[matButton="outlined"], .mat-mdc-outlined-button { min-height: 42px; borde
 .option-detail-dialog dd { margin: 0; color: var(--ink); }
 .option-detail-dialog .option-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 8px 24px 22px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+.armor-class-card { border-color:#bfd8e8; background:linear-gradient(130deg,#edf6fc,#fff); }
+.armor-class-card strong { color:#1d5f8f; font:700 27px Georgia,serif; }
+.armor-class-card small { color:#71879a; font-size:11px; }
+.armour-dialog { width:min(680px,calc(100% - 32px)); max-height: min(80vh,720px); padding:24px; border:1px solid #cbdce8; border-radius:14px; color:var(--ink); box-shadow:0 24px 80px rgba(17,42,62,.3); }
+.armour-dialog::backdrop { background:rgba(15,35,52,.55); backdrop-filter:blur(2px); }
+.dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.dialog-heading h2 { margin:0; color:#204b70; font:700 24px Georgia,serif; }
+.dialog-heading .eyebrow { margin-bottom:5px; }
+.dialog-wallet { margin:12px 0 18px; color:#71879a; font-size:13px; }
+.offer-list { display:grid; gap:9px; margin:0; padding:0; list-style:none; }
+.offer-list li { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; padding:12px; border:1px solid #d5e3ed; border-radius:8px; background:#f8fbfd; }
+.offer-list li div { display:flex; flex-direction:column; gap:4px; }
+.offer-list li span { color:#71879a; font-size:12px; }
+.offer-price { white-space:nowrap; color:#365971; font-size:13px; }
+@media(max-width:560px) { .armour-dialog { padding:18px 14px; } .offer-list li { grid-template-columns:1fr auto; } .offer-list li div { grid-column:1/-1; } }
+
+
+/* Character equipment and defense */
+app-character-view .defense-panel { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(260px,1.35fr); align-items:center; gap:24px; padding:24px 26px; border-color:#bfd8e8; background:radial-gradient(circle at 68% 48%,#f0f7fc 0 20%,transparent 21%),linear-gradient(105deg,#f8fbfd,#edf5fa); }
+app-character-view .defense-copy h2 { margin:0; color:#204b70; font:700 24px Georgia,serif; }
+app-character-view .defense-copy .eyebrow { margin-bottom:5px; }
+app-character-view .defense-equipped { margin:8px 0 0; color:#58768d; font-size:13px; }
+app-character-view .defense-score { display:flex; width:126px; height:126px; flex-direction:column; align-items:center; justify-content:center; border:3px solid #8fb5d0; border-radius:50%; color:#1d5f8f; background:#fff; box-shadow:0 0 0 7px #e5f0f7,inset 0 0 0 1px #d8e8f2; }
+app-character-view .defense-score span { color:#71879a; font-size:11px; font-weight:800; letter-spacing:.16em; }
+app-character-view .defense-score strong { font:700 48px/.98 Georgia,serif; font-variant-numeric:tabular-nums; }
+app-character-view .defense-formula { display:flex; grid-column:1/-1; min-width:0; flex-wrap:nowrap; align-items:center; gap:7px; overflow-x:auto; padding:0 0 9px; border-bottom:1px solid #83b1d0; color:#345b76; font-size:13px; font-weight:700; white-space:nowrap; }
+app-character-view .defense-formula strong { color:#1d5f8f; font-size:14px; }
+app-character-view .coin-purse { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 17px; }
+app-character-view .coin-purse > div { display:flex; min-width:145px; align-items:center; gap:10px; padding:10px 13px; border:1px solid #e1eaf0; border-radius:8px; background:#fff; }
+app-character-view .coin-purse > div > span:last-child { display:flex; flex-direction:column; gap:1px; }
+app-character-view .coin-purse small { color:#71879a; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+app-character-view .coin-purse strong { color:#294f6d; font-size:14px; font-variant-numeric:tabular-nums; }
+app-character-view .coin-mark { display:grid; width:34px; height:34px; place-items:center; border:2px solid currentColor; border-radius:50%; font-size:9px; font-weight:850; }
+app-character-view .gold-coin { color:#a77524; background:#fff8e8; }
+app-character-view .silver-coin { color:#71879a; background:#f2f6f8; }
+app-character-view .copper-coin { color:#a76442; background:#fff3ed; }
+app-character-view .equipment-table-scroll { overflow-x:auto; border:1px solid #e0e9ef; border-radius:8px; background:#fff; }
+app-character-view .equipment-table { width:100%; border-collapse:collapse; text-align:left; }
+app-character-view .equipment-table th,.equipment-table td { padding:11px 12px; border-bottom:1px solid #e9eff3; white-space:nowrap; }
+app-character-view .equipment-table thead th { color:#74899a; background:#f4f8fb; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+app-character-view .equipment-table tbody th { color:#294f6d; font-size:13px; font-weight:700; }
+app-character-view .equipment-table tbody td { color:#627b8e; font-size:12px; }
+app-character-view .equipment-table tbody tr:last-child th,.equipment-table tbody tr:last-child td { border-bottom:0; }
+app-character-view .item-status { display:inline-flex; align-items:center; gap:6px; color:#74899a; font-size:11px; }
+app-character-view .item-status > span { width:7px; height:7px; border-radius:50%; background:#b8c6cf; }
+app-character-view .item-status.equipped-status { color:#287454; font-weight:750; }
+app-character-view .item-status.equipped-status > span { background:#48a77b; box-shadow:0 0 0 3px #e7f5ed; }
+app-character-view .item-actions { display:flex; align-items:center; justify-content:flex-end; gap:5px; }
+app-character-view .icon-action,.icon-action-placeholder { display:grid; width:34px; height:34px; flex:0 0 34px; place-items:center; border:1px solid transparent; border-radius:7px; background:transparent; }
+app-character-view button.icon-action { cursor:pointer; transition:background .15s ease,border-color .15s ease,color .15s ease; }
+app-character-view .icon-action svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+app-character-view .hand-action { color:#63839b; }
+app-character-view .hand-action:hover { border-color:#c5dae8; background:#f1f7fb; }
+app-character-view .hand-action.is-equipped { border-color:#b8dcc9; color:#287454; background:#edf8f2; }
+app-character-view .hand-action.is-equipped svg { fill:rgba(72,167,123,.13); }
+app-character-view .trash-action { color:#a66a65; }
+app-character-view .trash-action:hover { border-color:#efd0cc; color:#a3413a; background:#fff4f2; }
+app-character-view .icon-action-placeholder { visibility:hidden; }
+app-character-view .offer-list li { grid-template-columns:minmax(0,1fr) minmax(210px,auto) auto; }
+app-character-view .offer-price { color:#526f84; font-size:12px; font-weight:700; white-space:nowrap; }
+app-character-view .inventory-panel .panel-heading { align-items:center; }
+@media(max-width:760px) { app-character-view .defense-panel { grid-template-columns:minmax(0,1fr) auto; gap:20px; padding:20px; } app-character-view .defense-formula { grid-column:1/-1; } }
+@media(max-width:560px) { app-character-view .defense-panel { grid-template-columns:1fr auto; } app-character-view .defense-score { width:96px; height:96px; } app-character-view .defense-score strong { font-size:38px; } app-character-view .coin-purse > div { min-width:calc(50% - 6px); flex:1; } app-character-view .offer-list li { grid-template-columns:1fr auto; } app-character-view .offer-price { grid-column:1; white-space:normal; } app-character-view .offer-list li button { grid-column:2; grid-row:2; } }
+app-character-view .item-add { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
+app-character-view .item-add input { min-width:150px; min-height:38px; padding:8px 10px; border:1px solid #d5e3ed; border-radius:6px; color:var(--ink); background:#fff; font:inherit; }
+app-character-view .item-add input:first-child { flex:1 1 240px; }
+app-character-view .item-add input:nth-child(2) { width:92px; }
+app-character-view .identity { min-width:0; flex:1 1 320px; }
+app-character-view form.sheet-form .sheet-content > * { min-width:0; }
+@media(min-width:1100px) {
+  app-character-view form.sheet-form .sheet-content { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); grid-template-areas:"info skills" "defense skills" "attributes skills" "inventory skills"; align-items:start; }
+  app-character-view form.sheet-form .sheet-content > .info-section { grid-area:info; }
+  app-character-view form.sheet-form .sheet-content > .defense-panel { grid-area:defense; }
+  app-character-view form.sheet-form .sheet-content > .attributes-panel { grid-area:attributes; }
+  app-character-view form.sheet-form .sheet-content > .inventory-panel { grid-area:inventory; }
+  app-character-view form.sheet-form .sheet-content > character-skills-table { grid-area:skills; align-self:stretch; }
+}
+@media(max-width:760px) { app-character-view .defense-formula { flex-wrap:wrap; white-space:normal; overflow:visible; overflow-wrap:anywhere; } }
+@media(max-width:700px) {
+  app-character-view .inventory-panel .panel-heading > button { width:100%; }
+  app-character-view .health-card .health-heading { flex-wrap:wrap; }
+  app-character-view .health-card .health-heading strong { white-space:nowrap; }
+}
+@media(max-width:360px) {
+  app-character-view form.sheet-form .sheet-content { padding-right:8px; padding-left:8px; }
+}

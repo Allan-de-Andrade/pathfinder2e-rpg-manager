@@ -1,9 +1,9 @@
 <div id="login-container">
     <img src="dice.png" alt="Dice">
     <main>
-        <p class="eyebrow">PATHFINDER 2ª EDIÇÃO</p>
-        <h1>Suas aventuras começam aqui.</h1>
-        <p class="auth-intro">Entre para cuidar das suas fichas e manter cada jornada em ordem.</p>
+        <p class="eyebrow">PATHFINDER SECOND EDITION</p>
+        <h1>Your adventures start here.</h1>
+        <p class="auth-intro">Sign in to manage your character sheets and keep every journey organized.</p>
         <form [formGroup]="loginForm">
             <mat-form-field>
                 <mat-label>Email </mat-label>
@@ -11,30 +11,30 @@
 
             </mat-form-field>
             @if(submited && loginForm.get('email')?.hasError('required')){
-                <p>Email requerido</p>
+                <p>Email is required</p>
             }
             @else if(submited &&  loginForm.get('email')?.hasError('email'))
             {
-                <p>Email invalido</p>
+                <p>Invalid email</p>
             }
             <mat-form-field>
-                <mat-label>Senha</mat-label>
+                <mat-label>Password</mat-label>
                 <input matInput type="password" name="password" formControlName="password" required>
             </mat-form-field>
 
             @if(submited && loginForm.get('password')?.hasError('required')){
-                <p>Senha requerida</p>
+                <p>Password is required</p>
             }
 
             @else if(submited && loginForm.get('password')?.hasError('minlength'))
             {
-                <p>Senha precisa ser maior que 8 caracteres</p>
+                <p>Password must be at least 8 characters</p>
             }
 
-            <button matButton="filled" type="submit" (click)="submit()">Login</button>
+            <button matButton="filled" type="submit" (click)="submit()">Sign In</button>
         </form>
-        <h3>Ou continue com</h3>
-        <button matButton="outlined" class="google-button" (click)="auth.loginGoogle()"><span class="google-mark">G</span> Continuar com Google</button>
-        <h3 class="signup-link">Ainda não tem uma conta? <a href="/register">Criar conta</a></h3>
+        <h3>Or continue with</h3>
+        <button matButton="outlined" class="google-button" (click)="auth.loginGoogle()"><span class="google-mark">G</span> Continue with Google</button>
+        <h3 class="signup-link">Don't have an account yet? <a href="/register">Create Account</a></h3>
     </main>
 </div>

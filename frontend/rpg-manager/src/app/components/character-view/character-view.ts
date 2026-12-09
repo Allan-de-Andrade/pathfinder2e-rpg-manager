@@ -1,16 +1,18 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+﻿import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { CharacterService } from '../../services/character-service';
 import { Attribute } from '../../models/Attributes';
 import { CharacterSkillsTable } from './character-skills-table';
 import { DeleteDialogue } from './delete-dialogue';
+import { normalizeSkillProficiency } from './skill-proficiency';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-character-view',
@@ -18,6 +20,7 @@ import { MatDialog } from '@angular/material/dialog';
   imports: [
     RouterLink,
     ReactiveFormsModule,
+    FormsModule,
     MatButtonModule,
     MatProgressSpinnerModule,
     MatProgressBarModule,
@@ -30,14 +33,21 @@ export class CharacterView implements OnInit {
 
   activeRoute = inject(ActivatedRoute);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly snackBar = inject(MatSnackBar);
   private service = inject(CharacterService);
   private cdr = inject(ChangeDetectorRef);
   readonly dialogue = inject(MatDialog);
   characterData: any;
   saving = false;
-  saveError = '';
-  saveSuccess = false;
   skillProficiencies: Record<string, string> = {};
+  armourOffers: any[] = [];
+  buyingArmourId = '';
+  itemName = '';
+  itemBulk = 1;
+
+  get skillsForTable(): any[] {
+    return Object.values(this.characterData?.skills ?? {});
+  }
   readonly attributeControlNames: Record<Attribute, string> = {
     [Attribute.STRENGTH]: 'strength',
     [Attribute.DEXTERITY]: 'dexterity',
@@ -69,20 +79,20 @@ export class CharacterView implements OnInit {
     Attribute.CHARISMA,
   ];
   readonly attributeLabels: Record<Attribute, string> = {
-    [Attribute.STRENGTH]: 'Força',
-    [Attribute.DEXTERITY]: 'Destreza',
-    [Attribute.CONSTITUTION]: 'Constituição',
-    [Attribute.INTELLIGENCE]: 'Inteligência',
-    [Attribute.WISDOM]: 'Sabedoria',
-    [Attribute.CHARISMA]: 'Carisma',
+    [Attribute.STRENGTH]: 'Strength',
+    [Attribute.DEXTERITY]: 'Dexterity',
+    [Attribute.CONSTITUTION]: 'Constitution',
+    [Attribute.INTELLIGENCE]: 'Intelligence',
+    [Attribute.WISDOM]: 'Wisdom',
+    [Attribute.CHARISMA]: 'Charisma',
   };
   readonly attributeAbbreviations: Record<Attribute, string> = {
-    [Attribute.STRENGTH]: 'FOR',
-    [Attribute.DEXTERITY]: 'DES',
+    [Attribute.STRENGTH]: 'STR',
+    [Attribute.DEXTERITY]: 'DEX',
     [Attribute.CONSTITUTION]: 'CON',
     [Attribute.INTELLIGENCE]: 'INT',
-    [Attribute.WISDOM]: 'SAB',
-    [Attribute.CHARISMA]: 'CAR',
+    [Attribute.WISDOM]: 'WIS',
+    [Attribute.CHARISMA]: 'CHA',
   };
   get healthPercentage(): number {
     const max = Number(this.characterData?.maxHealth ?? 0);
@@ -114,6 +124,89 @@ export class CharacterView implements OnInit {
         this.cdr.detectChanges();
       }
     });
+    this.service.armourCatalog().subscribe({ next: offers => this.armourOffers = offers });
+  }
+
+  openArmourCatalog(dialog: HTMLDialogElement): void { dialog.showModal(); }
+  closeArmourCatalog(dialog: HTMLDialogElement): void { dialog.close(); }
+
+  buyArmour(armourId: string): void {
+    if (!this.characterData || this.buyingArmourId) return;
+    this.buyingArmourId = armourId;
+    this.service.buyArmour(String(this.characterData.id), armourId).subscribe({
+      next: data => { this.characterData = data; this.buyingArmourId = ''; this.snackBar.open('Armor purchased.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      error: error => {
+        this.buyingArmourId = '';
+        const message = typeof error?.error?.message === 'string' && error.error.message.trim()
+          ? error.error.message
+          : typeof error?.error === 'string' && error.error.trim()
+            ? error.error
+          : 'Could not purchase this armor. Please try again.';
+        this.snackBar.open(message, 'Close', { duration: 5000 });
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  equipArmour(inventoryIndex: number): void {
+    if (!this.characterData) return;
+    this.service.equipArmour(String(this.characterData.id), inventoryIndex).subscribe({
+      next: data => { this.characterData = data; this.snackBar.open('Armor equipped.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      error: () => this.snackBar.open('Could not equip this armor.', 'Close', { duration: 4000 }),
+    });
+  }
+
+  isArmourEquipped(armour: any): boolean {
+    const equipped = this.characterData?.armourEquiped;
+    return !!equipped && !!armour?.id && equipped.id === armour.id;
+  }
+
+  toggleArmour(inventoryIndex: number): void {
+    const armour = this.characterData?.armourInventory?.[inventoryIndex];
+    if (!armour) return;
+    const characterId = String(this.characterData.id);
+    const action = this.isArmourEquipped(armour)
+      ? this.service.unequipArmour(characterId)
+      : this.service.equipArmour(characterId, inventoryIndex);
+    action.subscribe({
+      next: data => { this.characterData = data; this.cdr.detectChanges(); },
+      error: () => this.snackBar.open('Could not update equipped armor.', 'Close', { duration: 3500 }),
+    });
+  }
+
+  removeArmour(inventoryIndex: number): void {
+    if (!this.characterData) return;
+    this.service.removeArmour(String(this.characterData.id), inventoryIndex).subscribe({
+      next: data => { this.characterData = data; this.snackBar.open('Armor removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      error: () => this.snackBar.open('Could not remove armor.', 'Close', { duration: 3500 }),
+    });
+  }
+
+  removeInventoryItem(inventoryIndex: number): void {
+    if (!this.characterData) return;
+    this.service.removeInventoryItem(String(this.characterData.id), inventoryIndex).subscribe({
+      next: data => { this.characterData = data; this.snackBar.open('Item removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      error: () => this.snackBar.open('Could not remove item.', 'Close', { duration: 3500 }),
+    });
+  }
+
+  offerPrices(offer: any): string {
+    const copperPerCoin: Record<string, number> = { COPPER: 1, SILVER: 10, GOLD: 100 };
+    const copperValue = Number(offer.price) * (copperPerCoin[offer.denomination] ?? 1);
+    const amount = (value: number) => Number.isInteger(value) ? String(value) : value.toFixed(2);
+    return `${amount(copperValue / 100)} gp · ${amount(copperValue / 10)} sp · ${amount(copperValue)} cp`;
+  }
+  addInventoryItem(): void {
+    if (!this.itemName.trim() || !this.characterData) return;
+    this.service.addInventoryItem(String(this.characterData.id), { name: this.itemName.trim(), bulk: Number(this.itemBulk) }).subscribe({
+      next: data => {
+        this.characterData = data;
+        this.itemName = '';
+        this.snackBar.open('Item added to inventory.', 'Close', { duration: 3000, panelClass: ['snackbar-success'] });
+        this.cdr.detectChanges();
+      },
+      error: () => this.snackBar.open('Not enough carrying capacity for this item.', 'Close', { duration: 4000, panelClass: ['snackbar-error'] }),
+    });
   }
   openDeleteDialogue(): void {
     const characterId = this.activeRoute.snapshot.paramMap.get('id');
@@ -135,11 +228,8 @@ export class CharacterView implements OnInit {
         charisma: data.attributes?.[Attribute.CHARISMA] ?? 10,
       },
     });
-    this.skillProficiencies = Object.fromEntries(
-      Object.entries(data.skills ?? {}).map(([type, skill]: [string, any]) => [type, skill?.proficiency ?? 'UNTRAINED'])
-    );
-    this.saveError = '';
-    this.saveSuccess = false;
+    const skills = data.skills && typeof data.skills === 'object' ? data.skills : {};
+    this.skillProficiencies = Object.fromEntries(Object.entries(skills).map(([type, skill]: [string, any]) => [type, normalizeSkillProficiency(skill) ?? 'UNTRAINED']));
   }
 
   onProficiencyChange(change: { type: string; proficiency: string }): void {
@@ -171,20 +261,18 @@ export class CharacterView implements OnInit {
     };
 
     this.saving = true;
-    this.saveError = '';
-    this.saveSuccess = false;
     this.service.update(characterId, request).subscribe({
       next: updatedCharacter => {
         this.characterData = updatedCharacter;
         this.populateEditor(updatedCharacter);
         this.saving = false;
-        this.saveSuccess = true;
         this.cdr.detectChanges();
+        this.snackBar.open('Changes saved.', 'Close', { duration: 3000, panelClass: ['snackbar-success'] })
       },
       error: () => {
-        this.saveError = 'Não foi possível aplicar as alterações. Confira os dados e tente novamente.';
         this.saving = false;
         this.cdr.detectChanges();
+        this.snackBar.open('Could not save changes.', 'Close', { duration: 3000, panelClass: ['snackbar-error'] })
       },
     });
   }

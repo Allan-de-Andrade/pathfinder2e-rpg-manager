@@ -1,155 +1,184 @@
-<p class="eyebrow">FORJANDO UM NOVO HERÓI</p>
-<h1>Criação de personagem</h1>
-<p class="page-intro">Defina os primeiros passos da sua próxima grande aventura.</p>
+﻿<p class="eyebrow">FORGING A NEW HERO</p>
+<h1>Character Creation</h1>
+<p class="page-intro">Define the first steps of your next great adventure.</p>
 <section>
   <mat-stepper #stepper linear>
 
-    <!--Informações basicas-->
+    <!--Basic information-->
 
     <mat-step [stepControl]="basicInfoForm">
-      <ng-template matStepLabel>Passo 1: Informações Básicas</ng-template>
+      <ng-template matStepLabel>Step 1: Basic Information</ng-template>
 
       <form [formGroup]="basicInfoForm">
         <mat-form-field>
-          <mat-label>Nome do Personagem</mat-label>
-          <input matInput placeholder="Digite o nome do personagem" formControlName="name" required>
+          <mat-label>Character Name</mat-label>
+          <input matInput placeholder="Enter character name" formControlName="name" required>
+          @if (basicInfoForm.controls.name.invalid && basicInfoForm.controls.name.touched) { <mat-error>Enter a character name.</mat-error> }
         </mat-form-field>
-        <textarea matInput placeholder="Digite a historia do personagem" formControlName="backstory" ></textarea>
-        
+        <textarea matInput placeholder="Enter character backstory" formControlName="backstory" ></textarea>
+        @if (basicInfoForm.controls.backstory.invalid && basicInfoForm.controls.backstory.touched) { <small class="field-error">Write the character backstory.</small> }
+
         <mat-form-field>
           <mat-label>Level</mat-label>
-          <input matInput type="number" placeholder="Digite o level do personagem"  formControlName="level" required>
+          <input matInput type="number" placeholder="Enter character level"  formControlName="level" required>
+          @if (basicInfoForm.controls.level.invalid && basicInfoForm.controls.level.touched) { <mat-error>Enter the character level.</mat-error> }
         </mat-form-field>
 
         <div>
-          <button mat-button matStepperNext>Proximo</button>
+          <button mat-button matStepperNext (click)="basicInfoForm.markAllAsTouched()">Next</button>
         </div>
       </form>
     </mat-step>
 
-    <!--Atributos-->
+    <!--Attributes-->
 
     <mat-step [stepControl]="attributesForm">
-      <ng-template matStepLabel>Passo 2: Atributos</ng-template>
+      <ng-template matStepLabel>Step 2: Attributes</ng-template>
 
       <form [formGroup]="attributesForm" class="attribute-grid">
-        <h3>Para escolher os valores dos seus atributos use a seguinte escala:8,10,12,14,16,18</h3>
+        <h3>Choose your attribute scores from this scale: 8, 10, 12, 14, 16, 18</h3>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">FOR</span><span>Força</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Força" placeholder="10" formControlName="strength" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">STR</span><span>Strength</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Strength" placeholder="10" formControlName="strength" required></span>
+          @if (attributesForm.controls.strength.invalid && attributesForm.controls.strength.touched) { <small class="field-error">Enter a value.</small> }
         </label>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">DES</span><span>Destreza</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Destreza" placeholder="10" formControlName="dexterity" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">DEX</span><span>Dexterity</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Dexterity" placeholder="10" formControlName="dexterity" required></span>
+          @if (attributesForm.controls.dexterity.invalid && attributesForm.controls.dexterity.touched) { <small class="field-error">Enter a value.</small> }
         </label>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">INT</span><span>Inteligência</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Inteligência" placeholder="10" formControlName="intelligence" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">INT</span><span>Intelligence</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Intelligence" placeholder="10" formControlName="intelligence" required></span>
+          @if (attributesForm.controls.intelligence.invalid && attributesForm.controls.intelligence.touched) { <small class="field-error">Enter a value.</small> }
         </label>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">CON</span><span>Constituição</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Constituição" placeholder="10" formControlName="constitution" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">CON</span><span>Constitution</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Constitution" placeholder="10" formControlName="constitution" required></span>
+          @if (attributesForm.controls.constitution.invalid && attributesForm.controls.constitution.touched) { <small class="field-error">Enter a value.</small> }
         </label>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">CAR</span><span>Carisma</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Carisma" placeholder="10" formControlName="charisma" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">CHA</span><span>Charisma</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Charisma" placeholder="10" formControlName="charisma" required></span>
+          @if (attributesForm.controls.charisma.invalid && attributesForm.controls.charisma.touched) { <small class="field-error">Enter a value.</small> }
         </label>
         <label class="attribute-card">
-          <span class="attribute-heading"><span class="attribute-abbreviation">SAB</span><span>Sabedoria</span></span>
-          <span class="attribute-score"><input type="number" aria-label="Valor de Sabedoria" placeholder="10" formControlName="wisdom" required></span>
-          <span class="attribute-hint">PONTUAÇÃO</span>
+          <span class="attribute-heading"><span class="attribute-abbreviation">WIS</span><span>Wisdom</span></span>
+          <span class="attribute-score"><input type="number" aria-label="Value of Wisdom" placeholder="10" formControlName="wisdom" required></span>
+          @if (attributesForm.controls.wisdom.invalid && attributesForm.controls.wisdom.touched) { <small class="field-error">Enter a value.</small> }
         </label>
-        
+
         <div>
-          <button mat-button matStepperPrevious>Voltar</button>
-          <button mat-button matStepperNext>Proximo</button>
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button matStepperNext (click)="attributesForm.markAllAsTouched()">Next</button>
         </div>
       </form>
     </mat-step>
-    <!--Classes, Raças e Bibliografias-->
+    <!--Classes, Ancestries, and Backgrounds-->
     <mat-step [stepControl]="choicesForm">
-      <ng-template matStepLabel>Passo 3: Classes, Raças e Bibliografias</ng-template>
+      <ng-template matStepLabel>Step 3: Classes, Ancestries, and Backgrounds</ng-template>
 
       <form [formGroup]="choicesForm" class="choice-grid">
         <mat-form-field>
-          <mat-label>Classe</mat-label>
+          <mat-label>Class</mat-label>
           <mat-select required formControlName="classId" (selectionChange)="previewOption('class', $event.value)">
-            @for (class of classes; track $index) { 
+            @for (class of classes; track $index) {
               <mat-option [value]="class.id">
                 {{ class.name }}
               </mat-option>
             }
           </mat-select>
+          @if (choicesForm.controls.classId.invalid && choicesForm.controls.classId.touched) { <mat-error>Select a class.</mat-error> }
         </mat-form-field>
 
         <mat-form-field>
-          <mat-label>Raça</mat-label>
+          <mat-label>Ancestry</mat-label>
           <mat-select required formControlName="ancestryId" (selectionChange)="previewOption('ancestry', $event.value)">
-            @for (ancestry of races; track $index) { 
+            @for (ancestry of races; track $index) {
               <mat-option [value]="ancestry.id">
                 {{ ancestry.name }}
               </mat-option>
             }
           </mat-select>
+          @if (choicesForm.controls.ancestryId.invalid && choicesForm.controls.ancestryId.touched) { <mat-error>Select an ancestry.</mat-error> }
         </mat-form-field>
 
         <mat-form-field>
-          <mat-label>Bibliografia</mat-label>
+          <mat-label>Background</mat-label>
           <mat-select required formControlName="bibliographyId" (selectionChange)="previewOption('bibliography', $event.value)">
-            @for (bibliography of bibliographies; track $index) { 
+            @for (bibliography of bibliographies; track $index) {
               <mat-option [value]="bibliography.id">
                 {{ bibliography.name }}
               </mat-option>
             }
           </mat-select>
+          @if (choicesForm.controls.bibliographyId.invalid && choicesForm.controls.bibliographyId.touched) { <mat-error>Select a background.</mat-error> }
         </mat-form-field>
 
         @if (selectedAncestry; as ancestry) {
           @if (ancestry.attributeFreeBoosts > 0) {
             <p class="ancestry-boost-summary">
-              Melhorias livres escolhidas: {{ formatAttributes(choicesForm.controls.ancestryFreeBoosts.value) }}
+              Free boosts selected: {{ formatAttributes(choicesForm.controls.ancestryFreeBoosts.value) }}
               ({{ choicesForm.controls.ancestryFreeBoosts.value?.length ?? 0 }} / {{ ancestry.attributeFreeBoosts }})
             </p>
           }
         }
+        @if (choicesForm.controls.ancestryFreeBoosts.invalid && choicesForm.controls.ancestryFreeBoosts.touched) { <small class="field-error">Choose the correct number of free boosts without repeating ancestry boosts.</small> }
         @if (choicesForm.controls.primaryAttribute.value; as primaryAttribute) {
-          <p class="ancestry-boost-summary">Atributo primário: {{ attributeLabels[primaryAttribute] }}</p>
+          <p class="ancestry-boost-summary">Key Attribute: {{ attributeLabels[primaryAttribute] }}</p>
         }
+        @if (choicesForm.controls.primaryAttribute.invalid && choicesForm.controls.primaryAttribute.touched) { <small class="field-error">Confirm the class and choose a key attribute.</small> }
 
         <div>
-          <button mat-button matStepperPrevious>Voltar</button>
-          <button mat-button matStepperNext>Proximo</button>
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button matStepperNext (click)="choicesForm.markAllAsTouched();">Next</button>
         </div>
 
       </form>
     </mat-step>
+    @if(creationPreview?.extraSkillsAvailable == 0 || creationPreview?.extraSkillsAvailable! < 0) {
+      <mat-step>
+        <ng-template matStepLabel>Step 4: Additional Skills</ng-template>
+
+        <p>No additional skills are available for this character.</p>
+        <div>
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button (click)="submitCharacter()">Finish</button>
+        </div>
+      </mat-step>
+    }
+    @else{
+
+
     <mat-step [stepControl]="skillsForm">
-      <ng-template matStepLabel>Passo 4: Pericias Extras</ng-template>
+      <ng-template matStepLabel>Step 4: Additional Skills</ng-template>
 
       <form [formGroup]="skillsForm">
         @if (creationPreview; as preview) {
-          <h3>Escolha exatamente {{ preview.extraSkillsAvailable }} perícias extras.</h3>
-          <p class="skill-count">{{ skillsForm.controls.skill.value?.length ?? 0 }} de {{ preview.extraSkillsAvailable }} escolhidas</p>
+          <h3>Choose exactly {{ preview.extraSkillsAvailable }} additional skills.</h3>
+          <p class="skill-count">{{ skillsForm.controls.skill.value?.length ?? 0 }} of {{ preview.extraSkillsAvailable }} selected</p>
         } @else {
-          <h3>Calculando a quantidade de perícias extras...</h3>
+          <h3>Calculating the number of additional skills...</h3>
         }
-        <mat-chip-listbox aria-label="select your skills" formControlName="skill" multiple>
+        <mat-chip-listbox aria-label="Select your skills" formControlName="skill" multiple>
           @for(skill of skillsAvailable; track $index) {
             <mat-chip-option [value]="skill" [disabled]="isSkillDisabled(skill)">
               {{ skill }}
             </mat-chip-option>
           }
         </mat-chip-listbox>
+        @if (skillsForm.controls.skill.touched && skillsForm.controls.skill.invalid) {
+          <small class="field-error">
+            @if (skillsForm.controls.skill.hasError('creationPreviewUnavailable')) { Wait for the additional skill count to be calculated. }
+            @else { Select exactly {{ skillsForm.controls.skill.getError('skillCount')?.required }} additional skills. }
+          </small>
+        }
         <div>
-          <button mat-button matStepperPrevious>Voltar</button>
-          <button mat-button (click)="submitCharacter()" [disabled]="skillsForm.invalid">Concluir</button>
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button (click)="submitCharacter()">Finish</button>
         </div>
       </form>
     </mat-step>
+    }
   </mat-stepper>
 </section>

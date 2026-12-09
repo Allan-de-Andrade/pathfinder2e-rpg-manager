@@ -1,19 +1,18 @@
 package com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper;
 
 import com.allan.rpg_manager.application.dtos.character.CharacterResponse;
-import com.allan.rpg_manager.application.dtos.character.SkillDetailResponse;
 import com.allan.rpg_manager.domains.characterDomain.Character;
-import com.allan.rpg_manager.domains.characterDomain.Skill;
+import com.allan.rpg_manager.domains.characterDomain.Money;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
-import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
+import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
+import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.CharacterEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Component
 public class CharacterMapper {
@@ -22,13 +21,15 @@ public class CharacterMapper {
     private  final ClassMapper classMapper;
     private final SkillMapper skillMapper;
     private final AttributeRules attributeRules;
+    private final ArmourRules armourRules;
 
-    public CharacterMapper(AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper, ClassMapper classMapper, SkillMapper skillMapper, AttributeRules attributeRules) {
+    public CharacterMapper(AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper, ClassMapper classMapper, SkillMapper skillMapper, AttributeRules attributeRules, ArmourRules armourRules) {
         this.ancestryMapper = ancestryMapper;
         this.bibliographyMapper = bibliographyMapper;
         this.classMapper = classMapper;
         this.skillMapper = skillMapper;
         this.attributeRules = attributeRules;
+        this.armourRules = armourRules;
     }
 
     public CharacterEntity toEntity(Character character){
@@ -54,6 +55,11 @@ public class CharacterMapper {
 
         entity.setTalents(Collections.emptyList());
         entity.setSkills(skillMapper.toEntitySkills(character.getSkills()));
+        entity.setArmourEquiped(character.getArmourEquiped());
+        entity.setArmourInventory(character.getArmourInventory());
+        entity.setMoneyValue(character.getMoney().getValue());
+        entity.setMoneyCategory(character.getMoney().getCategory());
+        entity.setItemsInventory(character.getItemsInventory());
         return entity;
     }
 
@@ -82,16 +88,29 @@ public class CharacterMapper {
 
         domain.setTalents(Collections.emptyList());
         domain.setSkills(skillMapper.toDomainSkills(entity.getSkills()));
+        domain.setArmourEquiped(entity.getArmourEquiped());
+        domain.setArmourInventory(entity.getArmourInventory() == null ? new java.util.ArrayList<>() : entity.getArmourInventory());
+        armourRules.synchronizeArmourIdentities(domain);
+        domain.setItemsInventory(entity.getItemsInventory() == null ? new java.util.ArrayList<>() : entity.getItemsInventory());
+        if (entity.getMoneyCategory() != null && entity.getMoneyValue() != null) {
+            domain.setMoney(new Money(entity.getMoneyValue(), entity.getMoneyCategory()));
+        }
         domain.setOwnerID(entity.getOwner().getId());
         return domain;
     }
     public CharacterResponse domainToResponse(Character domain){
+        armourRules.synchronizeArmourIdentities(domain);
         CharacterResponse response = new CharacterResponse();
 
         response.setId(domain.getId());
         response.setName(domain.getName());
         response.setBackstory(domain.getBackstory());
         response.setLevel(domain.getLevel());
+        ArmourRules.ArmorClassBreakdown armorClass = armourRules.armorClassBreakdown(domain, 0, 0);
+        response.setArmorClass(armorClass.total());
+        response.setArmorClassBreakdown(new CharacterResponse.ArmorClassBreakdown(
+                armorClass.base(), armorClass.dexterity(), armorClass.proficiency(), armorClass.armor(),
+                armorClass.otherBonuses(), armorClass.penalties(), armorClass.total()));
         response.setAttributes(domain.getAttributes());
         Map<Attribute, Integer> modifiers = new EnumMap<>(Attribute.class);
         domain.getAttributes().forEach((attribute, score) -> modifiers.put(attribute, attributeRules.calculateModifier(score)));
@@ -99,6 +118,18 @@ public class CharacterMapper {
 
         response.setMaxHealth(domain.getMaxHealth());
         response.setCurrentHealth(domain.getCurrentHealth());
+        response.setMoneyValue(domain.getMoney().getValue());
+        response.setMoneyCategory(domain.getMoney().getCategory());
+        long copperPieces = domain.getMoney().toCopperPieces();
+        response.setGoldBalance(java.math.BigDecimal.valueOf(copperPieces, 2).stripTrailingZeros());
+        response.setSilverBalance(java.math.BigDecimal.valueOf(copperPieces, 1).stripTrailingZeros());
+        response.setCopperBalance(java.math.BigDecimal.valueOf(copperPieces));
+        response.setArmourInventory(domain.getArmourInventory());
+        response.setArmourEquiped(domain.getArmourEquiped());
+        response.setCarriedBulk(domain.carriedBulk());
+        response.setBulkCapacity(domain.bulkCapacity());
+        response.setEncumbered(domain.encumbered());
+        response.setItemsInventory(domain.getItemsInventory());
 
         response.setAncestryName(domain.getAncestry().name());
         response.setAncestryId(domain.getAncestry().id());
@@ -113,19 +144,20 @@ public class CharacterMapper {
         response.setBibliographyId(domain.getBibliography().id());
 
         response.setTalents(Collections.emptyList());
-        response.setSkills(domain.getSkills());
-        response.setSkillDetails(domain.getSkills().entrySet().stream().map(entry -> {
-            Skill skill = entry.getValue();
-            Attribute baseAttribute = entry.getKey().getAttribute();
-            int attributeModifier = modifiers.getOrDefault(baseAttribute, 0);
-            return new SkillDetailResponse(
-                    entry.getKey(),
-                    baseAttribute,
-                    attributeModifier,
-                    skill.calculateValue(attributeModifier, domain.getLevel()),
-                    skill.getProficiency() != Proficiency.UNTRAINED
-            );
-        }).sorted((left, right) -> left.type().name().compareTo(right.type().name())).collect(Collectors.toList()));
+        response.setSkills(domain.getSkills().entrySet().stream().collect(java.util.stream.Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> {
+                    var skill = entry.getValue();
+                    Attribute baseAttribute = skill.getType().getAttribute();
+                    int attributeModifier = modifiers.getOrDefault(baseAttribute, 0);
+                    return new com.allan.rpg_manager.application.dtos.character.SkillResponse(
+                            skill.getType(), skill.getProficiency(), baseAttribute,
+                            attributeModifier, skill.calculateValue(attributeModifier, domain.getLevel())
+                    );
+                },
+                (first, ignored) -> first,
+                () -> new EnumMap<>(SkillType.class)
+        )));
         response.setExtraSkillsAvailable(attributeRules.calculateExtraSkillsAvailable(
                 domain.getCharacterClass(), domain.getAttributes()
         ));

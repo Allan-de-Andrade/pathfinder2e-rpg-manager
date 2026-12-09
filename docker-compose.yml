@@ -1,78 +1,42 @@
 services:
-<<<<<<< HEAD
-  mysqldb:
-    image: mysql:latest
-    container_name: rpg-manager-mysql-db
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      - MYSQL_USER=${DB_USER}
-      - MYSQL_ROOT_PASSWORD=${ROOT_PASSWORD}
-      - MYSQL_DATABASE=${DB_NAME}
-    volumes:
-      - mysql-data:/var/lib/mysql
-=======
-  postgresdb:
-    image: postgres:latest
-    restart: always
-    container_name: rpg-manager-postgres-db
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in the root .env file}
+      POSTGRES_USER: ${DB_USER:?Set DB_USER in the root .env file}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the root .env file}
     ports:
-      - "${DB_PORT}:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    shm_size: 128mb
->>>>>>> desenvolvimento
-    networks:
-      - private_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend/rpg-manager
-    container_name: rpg-manager-back-end
-<<<<<<< HEAD
-    environment:
-      - DB_HOST=mysqldb
-=======
+    restart: unless-stopped
     env_file:
-      - ./backend/rpg-manager/.env
+      - ./.env
     environment:
-      - DB_HOST=postgresdb
->>>>>>> desenvolvimento
-      - DB_USER=${DB_USER}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_NAME=${DB_NAME}
-      - DB_PORT=${DB_PORT}
+      DB_HOST: postgres
+      DB_PORT: 5432
     ports:
-<<<<<<< HEAD
-      - "${SPRING_PORT}:8080"
+      - "8080:8080"
     depends_on:
-      - mysqldb
-=======
-      - "${SPRING_PORT:-8080}:8080"
-    depends_on:
-      - postgresdb
->>>>>>> desenvolvimento
+      postgres:
+        condition: service_healthy
 
-    networks:
-      - public_network
-      - private_network
   frontend:
     build: ./frontend/rpg-manager
-    container_name: rpg-manager-front-end
+    restart: unless-stopped
     ports:
       - "4200:4200"
     depends_on:
       - backend
-    networks:
-      - public_network
-networks:
-  public_network:
-    driver: bridge
-  private_network:
-    driver: bridge
+
 volumes:
-<<<<<<< HEAD
-  mysql-data:
-=======
   postgres_data:
->>>>>>> desenvolvimento

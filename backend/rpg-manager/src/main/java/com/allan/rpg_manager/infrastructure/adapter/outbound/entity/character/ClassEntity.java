@@ -1,6 +1,7 @@
 package com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character;
 
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
+import com.allan.rpg_manager.domains.characterDomain.enums.ArmourCategory;
 import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import jakarta.persistence.*;
@@ -56,4 +57,12 @@ public class ClassEntity {
 
     @Column(nullable = false)
     Integer skillsExtra;
+
+    @ElementCollection
+    @CollectionTable(name = "class_armour_proficiencies", joinColumns = @JoinColumn(name = "class_id"))
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "armour_category")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "proficiency")
+    Map<ArmourCategory, Proficiency> armourProficiencies;
 }

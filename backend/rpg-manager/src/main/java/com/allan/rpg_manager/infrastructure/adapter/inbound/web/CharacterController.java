@@ -9,6 +9,7 @@ import com.allan.rpg_manager.application.port.in.character.CharacterUseCase;
 import com.allan.rpg_manager.application.port.in.security.AuthenticatedUserPort;
 import com.allan.rpg_manager.domains.characterDomain.Character;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
+import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.CharacterMapper;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -27,10 +28,12 @@ public class CharacterController {
     private final AuthenticatedUserPort authenticatedUserPort;
     private final CharacterUseCase characterUseCase;
     private final CharacterMapper characterMapper;
-    public CharacterController(AuthenticatedUserPort authenticatedUserPort, CharacterUseCase characterUseCase, CharacterMapper characterMapper){
+    private final ArmourRules armourRules;
+    public CharacterController(AuthenticatedUserPort authenticatedUserPort, CharacterUseCase characterUseCase, CharacterMapper characterMapper, ArmourRules armourRules){
         this.authenticatedUserPort = authenticatedUserPort;
         this.characterUseCase = characterUseCase;
         this.characterMapper = characterMapper;
+        this.armourRules = armourRules;
     }
 
     @GetMapping("/all")
@@ -66,6 +69,68 @@ public class CharacterController {
         Character character = characterUseCase.newCharacter(request, userId);
         CharacterResponse characterResponse = characterMapper.domainToResponse(character);
         return ResponseEntity.status(HttpStatus.CREATED).body(characterResponse);
+    }
+
+    @GetMapping("/armour/catalog")
+    public ResponseEntity<List<ArmourRules.ArmourOffer>> armourCatalog() {
+        return ResponseEntity.ok(armourRules.availableArmour());
+    }
+
+    public record BuyArmourRequest(String armourId) {}
+
+    @PostMapping("/{characterId}/armour/purchase")
+    public ResponseEntity<CharacterResponse> buyArmour(@PathVariable Long characterId,
+                                                        @RequestBody BuyArmourRequest request,
+                                                        Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        Character character = characterUseCase.buyArmour(characterId, request.armourId(), userId);
+        return ResponseEntity.ok(characterMapper.domainToResponse(character));
+    }
+
+    public record EquipArmourRequest(int inventoryIndex) {}
+
+    @PostMapping("/{characterId}/armour/equip")
+    public ResponseEntity<CharacterResponse> equipArmour(@PathVariable Long characterId,
+                                                          @RequestBody EquipArmourRequest request,
+                                                          Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        Character character = characterUseCase.equipArmour(characterId, request.inventoryIndex(), userId);
+        return ResponseEntity.ok(characterMapper.domainToResponse(character));
+    }
+
+    @PostMapping("/{characterId}/armour/unequip")
+    public ResponseEntity<CharacterResponse> unequipArmour(@PathVariable Long characterId, Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        return ResponseEntity.ok(characterMapper.domainToResponse(characterUseCase.unequipArmour(characterId, userId)));
+    }
+
+    public record InventoryIndexRequest(int inventoryIndex) {}
+
+    @PostMapping("/{characterId}/armour/remove")
+    public ResponseEntity<CharacterResponse> removeArmour(@PathVariable Long characterId,
+                                                            @RequestBody InventoryIndexRequest request,
+                                                            Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        return ResponseEntity.ok(characterMapper.domainToResponse(characterUseCase.removeArmour(characterId, request.inventoryIndex(), userId)));
+    }
+
+    public record AddItemRequest(String name, double bulk) {}
+
+    @PostMapping("/{characterId}/inventory/items")
+    public ResponseEntity<CharacterResponse> addInventoryItem(@PathVariable Long characterId,
+                                                                @RequestBody AddItemRequest request,
+                                                                Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        Character character = characterUseCase.addInventoryItem(characterId, request.name(), request.bulk(), userId);
+        return ResponseEntity.ok(characterMapper.domainToResponse(character));
+    }
+
+    @PostMapping("/{characterId}/inventory/items/remove")
+    public ResponseEntity<CharacterResponse> removeInventoryItem(@PathVariable Long characterId,
+                                                                   @RequestBody InventoryIndexRequest request,
+                                                                   Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        return ResponseEntity.ok(characterMapper.domainToResponse(characterUseCase.removeInventoryItem(characterId, request.inventoryIndex(), userId)));
     }
     @PutMapping("/update/{characterId}")
     public ResponseEntity<CharacterResponse> update(@PathVariable Long characterId,

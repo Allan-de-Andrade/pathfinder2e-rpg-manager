@@ -78,7 +78,7 @@ export class Authentication {
         {withCredentials:true}
       ));
       if (!response?.access_token) {
-        throw new Error('A resposta do login Google não contém access_token.');
+        throw new Error('Google sign-in response does not contain an access token.');
       }
 
       this.tokenService.set(response.access_token);
@@ -87,7 +87,7 @@ export class Authentication {
     } catch (error) {
       this.clearPendingGoogleLogin();
       console.error('Google login failed', error);
-      alert('Erro ao fazer login com Google');
+      alert('Google sign-in failed');
     } finally {
       this.googleLoginInProgress = false;
     }

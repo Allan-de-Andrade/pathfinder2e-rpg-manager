@@ -21,40 +21,84 @@ public class CharacterOptionsSeed {
         return args -> {
             if (talents.count() == 0) {
                 talents.saveAll(List.of(
-                        talent("Ataque Poderoso", "Você desfere um golpe especialmente poderoso; faça um Strike corpo a corpo que causa um dado adicional de dano da arma.", 1),
-                        talent("Ataque com Duas Armas", "Faça dois Strikes, um com cada arma corpo a corpo; aplique as penalidades de ataque múltiplo normalmente.", 1),
-                        talent("Curandeiro de Combate", "Você pode usar Medicina para tratar ferimentos em combate, com o tempo de atividade reduzido.", 1)
+                        talent("Power Attack", "Make a particularly powerful melee Strike that deals one additional weapon damage die.", 1),
+                        talent("Twin Weapon Assault", "Make two Strikes, one with each melee weapon, applying multiple attack penalties normally.", 1),
+                        talent("Battle Medic", "Use Medicine to treat wounds in combat with reduced activity time.", 1)
                 ));
             }
             if (classes.count() == 0) {
                 classes.saveAll(List.of(
-                        characterClass("Guerreiro", "Especialista em armas e combate. Perícias treinadas iniciais incluem Atletismo; escolha outras conforme as regras da classe.", 10, Attribute.STRENGTH, List.of(Attribute.STRENGTH, Attribute.DEXTERITY), false, Map.of(SkillType.ATHLETICS, Proficiency.TRAINED), 3),
-                        characterClass("Ladino", "Especialista versátil em perícias e ataques precisos. Perícias treinadas iniciais incluem Furtividade ou Ladroagem; escolha outras conforme as regras da classe.", 8, Attribute.DEXTERITY, List.of(Attribute.DEXTERITY), true, Map.of(SkillType.STEALTH, Proficiency.TRAINED), 4),
-                        characterClass("Clérigo", "Conjurador divino devotado a uma divindade. Religião é uma perícia treinada de classe.", 8, Attribute.WISDOM, List.of(Attribute.WISDOM), false, Map.of(SkillType.RELIGION, Proficiency.TRAINED), 2)
+                        characterClass("Fighter", "A weapon and combat specialist. Athletics is a fixed trained skill; choose additional skills according to class rules.", 10, Attribute.STRENGTH, List.of(Attribute.STRENGTH, Attribute.DEXTERITY), false, Map.of(SkillType.ATHLETICS, Proficiency.TRAINED), 3),
+                        characterClass("Rogue", "A versatile skill expert who strikes with precision. Stealth or Thievery are common trained skills; choose others according to class rules.", 8, Attribute.DEXTERITY, List.of(Attribute.DEXTERITY), true, Map.of(SkillType.STEALTH, Proficiency.TRAINED), 4),
+                        characterClass("Cleric", "A divine spellcaster devoted to a deity. Religion is a trained class skill.", 8, Attribute.WISDOM, List.of(Attribute.WISDOM), false, Map.of(SkillType.RELIGION, Proficiency.TRAINED), 2)
                 ));
             }
+            syncArmourProficiencies(classes);
             syncPrimaryAttributeChoices(classes);
             if (bibliographies.count() == 0) {
                 bibliographies.saveAll(List.of(
-                        bibliography("Acólito", "Você serviu em um templo e estudou uma tradição religiosa.", SkillType.RELIGION, Attribute.INTELLIGENCE, Attribute.WISDOM),
-                        bibliography("Artesão", "Você aprendeu um ofício e sabe avaliar materiais e trabalho manual.", SkillType.CRAFTING, Attribute.STRENGTH, Attribute.INTELLIGENCE),
-                        bibliography("Criminoso", "Você viveu do submundo e aprendeu a agir sem ser percebido.", SkillType.STEALTH, Attribute.DEXTERITY, Attribute.INTELLIGENCE)
+                        bibliography("Acolyte", "You served in a temple and studied a religious tradition.", SkillType.RELIGION, Attribute.INTELLIGENCE, Attribute.WISDOM),
+                        bibliography("Artisan", "You learned a trade and can assess materials and handiwork.", SkillType.CRAFTING, Attribute.STRENGTH, Attribute.INTELLIGENCE),
+                        bibliography("Criminal", "You lived in the underworld and learned to go unnoticed.", SkillType.STEALTH, Attribute.DEXTERITY, Attribute.INTELLIGENCE)
                 ));
             }
             if (ancestries.count() == 0) {
                 ancestries.saveAll(List.of(
-                        ancestry("Humano", AncestrySize.MEDIUM, 25, 8, List.of(Language.TADALANO), List.of(Language.ANÃO, Language.ELFICO, Language.GNOMO, Language.HALFLING, Language.ORC), List.of(), 2, null),
-                        ancestry("Anão", AncestrySize.MEDIUM, 20, 10, List.of(Language.TADALANO, Language.ANÃO), List.of(Language.GNOMO, Language.ORC, Language.KELISH), List.of(Attribute.CONSTITUTION, Attribute.WISDOM), 1, Attribute.CHARISMA),
-                        ancestry("Elfo", AncestrySize.MEDIUM, 30, 6, List.of(Language.TADALANO, Language.ELFICO), List.of(Language.GNOMO, Language.ORC, Language.DRACONICO), List.of(Attribute.DEXTERITY, Attribute.INTELLIGENCE), 1, Attribute.CONSTITUTION),
+                        ancestry("Human", AncestrySize.MEDIUM, 25, 8, List.of(Language.TADALANO), List.of(Language.ANÃO, Language.ELFICO, Language.GNOMO, Language.HALFLING, Language.ORC), List.of(), 2, null),
+                        ancestry("Dwarf", AncestrySize.MEDIUM, 20, 10, List.of(Language.TADALANO, Language.ANÃO), List.of(Language.GNOMO, Language.ORC, Language.KELISH), List.of(Attribute.CONSTITUTION, Attribute.WISDOM), 1, Attribute.CHARISMA),
+                        ancestry("Elf", AncestrySize.MEDIUM, 30, 6, List.of(Language.TADALANO, Language.ELFICO), List.of(Language.GNOMO, Language.ORC, Language.DRACONICO), List.of(Attribute.DEXTERITY, Attribute.INTELLIGENCE), 1, Attribute.CONSTITUTION),
                         ancestry("Orc", AncestrySize.MEDIUM, 25, 10, List.of(Language.TADALANO, Language.ORC), List.of(Language.ANÃO, Language.ELFICO, Language.GNOMO, Language.HALFLING), List.of(), 2, null)
                 ));
             }
+            translateLegacyCatalog(talents, classes, bibliographies, ancestries);
             syncFlexibleBoostExamples(ancestries);
         };
     }
 
     private static TalentEntity talent(String name, String description, int level) {
         TalentEntity e = new TalentEntity(); e.setName(name); e.setDescription(description); e.setLevelRequired(level); return e;
+    }
+
+    private static void translateLegacyCatalog(TalentRepositoryJPA talents,
+                                               CharacterClassRepositoryJPA classes,
+                                               BibliographyRepositoryJPA bibliographies,
+                                               AncestryRepositoryJPA ancestries) {
+        talents.findAll().forEach(talent -> {
+            switch (talent.getName()) {
+                case "Ataque Poderoso" -> { talent.setName("Power Attack"); talent.setDescription("Make a particularly powerful melee Strike that deals one additional weapon damage die."); }
+                case "Ataque com Duas Armas" -> { talent.setName("Twin Weapon Assault"); talent.setDescription("Make two Strikes, one with each melee weapon, applying multiple attack penalties normally."); }
+                case "Curandeiro de Combate" -> { talent.setName("Battle Medic"); talent.setDescription("Use Medicine to treat wounds in combat with reduced activity time."); }
+                default -> { return; }
+            }
+            talents.save(talent);
+        });
+        classes.findAll().forEach(characterClass -> {
+            switch (characterClass.getName()) {
+                case "Guerreiro" -> { characterClass.setName("Fighter"); characterClass.setDescription("A weapon and combat specialist. Athletics is a fixed trained skill; choose additional skills according to class rules."); }
+                case "Ladino" -> { characterClass.setName("Rogue"); characterClass.setDescription("A versatile skill expert who strikes with precision. Stealth or Thievery are common trained skills; choose others according to class rules."); }
+                case "Clérigo", "ClÃ©rigo" -> { characterClass.setName("Cleric"); characterClass.setDescription("A divine spellcaster devoted to a deity. Religion is a trained class skill."); }
+                default -> { return; }
+            }
+            classes.save(characterClass);
+        });
+        bibliographies.findAll().forEach(background -> {
+            switch (background.getName()) {
+                case "Acólito", "AcÃ³lito" -> { background.setName("Acolyte"); background.setDescription("You served in a temple and studied a religious tradition."); }
+                case "Artesão", "ArtesÃ£o" -> { background.setName("Artisan"); background.setDescription("You learned a trade and can assess materials and handiwork."); }
+                case "Criminoso" -> { background.setName("Criminal"); background.setDescription("You lived in the underworld and learned to go unnoticed."); }
+                default -> { return; }
+            }
+            bibliographies.save(background);
+        });
+        ancestries.findAll().forEach(ancestry -> {
+            switch (ancestry.getName()) {
+                case "Humano" -> ancestry.setName("Human");
+                case "Anão", "AnÃ£o" -> ancestry.setName("Dwarf");
+                case "Elfo" -> ancestry.setName("Elf");
+                default -> { return; }
+            }
+            ancestries.save(ancestry);
+        });
     }
 
     private static ClassEntity characterClass(String name, String description, int hp, Attribute key,
@@ -82,16 +126,16 @@ public class CharacterOptionsSeed {
 
     private static void syncFlexibleBoostExamples(AncestryRepositoryJPA ancestries) {
         List<AncestryEntity> current = ancestries.findAll();
-        current.stream().filter(item -> "Humano".equalsIgnoreCase(item.getName())).findFirst().ifPresent(human -> {
+        current.stream().filter(item -> "Human".equalsIgnoreCase(item.getName())).findFirst().ifPresent(human -> {
             human.setAttributesBonus(List.of());
             human.setAttributeFreeBoosts(2);
             ancestries.save(human);
         });
-        current.stream().filter(item -> "Anão".equalsIgnoreCase(item.getName())).findFirst().ifPresent(dwarf -> {
+        current.stream().filter(item -> "Dwarf".equalsIgnoreCase(item.getName())).findFirst().ifPresent(dwarf -> {
             dwarf.setAttributeFreeBoosts(1);
             ancestries.save(dwarf);
         });
-        current.stream().filter(item -> "Elfo".equalsIgnoreCase(item.getName())).findFirst().ifPresent(elf -> {
+        current.stream().filter(item -> "Elf".equalsIgnoreCase(item.getName())).findFirst().ifPresent(elf -> {
             elf.setAttributeFreeBoosts(1);
             ancestries.save(elf);
         });
@@ -112,24 +156,51 @@ public class CharacterOptionsSeed {
     private static void syncPrimaryAttributeChoices(CharacterClassRepositoryJPA classes) {
         classes.findAll().forEach(characterClass -> {
             switch (characterClass.getName()) {
-                case "Guerreiro" -> {
+                case "Fighter" -> {
                     characterClass.setPrimaryAttribute(Attribute.STRENGTH);
                     characterClass.setPrimaryAttributeOptions(List.of(Attribute.STRENGTH, Attribute.DEXTERITY));
                     characterClass.setFreePrimaryAttribute(false);
                 }
-                case "Ladino" -> {
+                case "Rogue" -> {
                     characterClass.setPrimaryAttribute(Attribute.DEXTERITY);
                     characterClass.setPrimaryAttributeOptions(List.of(Attribute.DEXTERITY));
                     characterClass.setFreePrimaryAttribute(true);
                 }
-                case "Clérigo" -> {
+                case "Cleric" -> {
                     characterClass.setPrimaryAttribute(Attribute.WISDOM);
                     characterClass.setPrimaryAttributeOptions(List.of(Attribute.WISDOM));
                     characterClass.setFreePrimaryAttribute(false);
                 }
                 default -> { }
             }
-            if (List.of("Guerreiro", "Ladino", "Clérigo").contains(characterClass.getName())) {
+            if (List.of("Fighter", "Rogue", "Cleric").contains(characterClass.getName())) {
+                classes.save(characterClass);
+            }
+        });
+    }
+
+    private static void syncArmourProficiencies(CharacterClassRepositoryJPA classes) {
+        classes.findAll().forEach(characterClass -> {
+            Map<ArmourCategory, Proficiency> proficiencies = switch (characterClass.getName()) {
+                case "Fighter" -> Map.of(
+                        ArmourCategory.UNARMOURED, Proficiency.TRAINED,
+                        ArmourCategory.LIGHT, Proficiency.TRAINED,
+                        ArmourCategory.MEDIUM, Proficiency.TRAINED,
+                        ArmourCategory.HEAVY, Proficiency.TRAINED
+                );
+                case "Rogue" -> Map.of(
+                        ArmourCategory.UNARMOURED, Proficiency.TRAINED,
+                        ArmourCategory.LIGHT, Proficiency.TRAINED
+                );
+                case "Cleric" -> Map.of(
+                        ArmourCategory.UNARMOURED, Proficiency.TRAINED,
+                        ArmourCategory.LIGHT, Proficiency.TRAINED,
+                        ArmourCategory.MEDIUM, Proficiency.TRAINED
+                );
+                default -> Map.of();
+            };
+            if (!proficiencies.isEmpty()) {
+                characterClass.setArmourProficiencies(proficiencies);
                 classes.save(characterClass);
             }
         });

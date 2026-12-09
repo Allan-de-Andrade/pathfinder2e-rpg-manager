@@ -1,59 +1,112 @@
 @if (characterData) {
-    <a class="back-link" routerLink="/">← Voltar aos personagens</a>
+    <a class="back-link" routerLink="/"> Back to characters</a>
     <form class="sheet-form" [formGroup]="editForm" (ngSubmit)="applyChanges()">
       <section class="sheet">
         <header class="sheet-header">
             <div class="identity">
-                <p class="eyebrow">FICHA DE AVENTUREIRO</p>
-                <input class="sheet-name-input" aria-label="Nome do personagem" formControlName="name" required>
-                <p>{{ characterData.className }} · {{ characterData.ancestryName }} · Nível {{ editForm.controls.level.value }}</p>
+                <p class="eyebrow">ADVENTURER SHEET</p>
+                <input class="sheet-name-input" aria-label="Character Name" formControlName="name" required>
+                <p>{{ characterData.className }} - {{ characterData.ancestryName }} - Level {{ editForm.controls.level.value }}</p>
             </div>
             <div class="header-actions">
-                <button matButton="filled" type="submit" [disabled]="editForm.invalid || saving">{{ saving ? 'Aplicando...' : 'Aplicar alterações' }}</button>
-                <button matButton="outlined" type="button" class="delete-button" (click)="openDeleteDialogue()">Excluir personagem</button>
+                <button matButton="filled" type="submit" [disabled]="editForm.invalid || saving">{{ saving ? 'Saving...' : 'Save changes' }}</button>
+                <button matButton="outlined" type="button" class="delete-button" (click)="openDeleteDialogue()">Delete Character</button>
             </div>
         </header>
         <div class="sheet-content">
             <section class="info-section">
-                <div class="section-heading"><p class="eyebrow">RESUMO DO HERÓI</p><h2>Informações</h2></div>
+                <div class="section-heading"><h3 class="eyebrow">HERO SUMMARY</h3></div>
                 <div class="info-grid">
-                    <div class="info-item"><span>Classe</span><strong>{{ characterData.className }}</strong></div>
-                    <div class="info-item"><span>Ancestralidade</span><strong>{{ characterData.ancestryName }}</strong></div>
-                    <div class="info-item"><span>Antecedente</span><strong>{{ characterData.bibliographyName }}</strong></div>
-                    <label class="info-item"><span>Nível</span><input class="sheet-input" type="number" min="1" formControlName="level" required></label>
-                    @if (primaryAttribute; as primary) {
-                        <div class="info-item"><span>Atributo primário</span><strong>{{ attributeLabels[primary] }}</strong></div>
-                    }
-                    <label class="info-item backstory-item"><span>História</span><textarea class="sheet-input sheet-textarea" formControlName="backstory" rows="3"></textarea></label>
+                    <div class="info-item"><span>Class</span><strong>{{ characterData.className }}</strong></div>
+                    <div class="info-item"><span>Ancestry</span><strong>{{ characterData.ancestryName }}</strong></div>
+                    <div class="info-item"><span>Background</span><strong>{{ characterData.bibliographyName }}</strong></div>
+                    <label class="info-item"><span>Level</span><input class="sheet-level-input" type="number" min="1" formControlName="level" required></label>
                     <div class="health-card">
-                        <div class="health-heading"><label for="current-health">Pontos de vida atuais</label><strong><input id="current-health" class="health-input" type="number" min="0" formControlName="currentHealth"> <small>/ {{ characterData.maxHealth }}</small></strong></div>
-                        <div class="health-track" role="progressbar" aria-label="Pontos de vida" [attr.aria-valuenow]="editForm.controls.currentHealth.value" [attr.aria-valuemin]="0" [attr.aria-valuemax]="characterData.maxHealth">
+                        <div class="health-heading"><label for="current-health">Current hit points</label><strong><input id="current-health" class="health-input" type="number" min="0" formControlName="currentHealth"> <small>/ {{ characterData.maxHealth }}</small></strong></div>
+                        <div class="health-track" role="progressbar" aria-label="Hit Points" [attr.aria-valuenow]="editForm.controls.currentHealth.value" [attr.aria-valuemin]="0" [attr.aria-valuemax]="characterData.maxHealth">
                             <span [class.low-health]="healthPercentage <= 50" [style.width.%]="healthPercentage"></span>
                         </div>
                     </div>
+                    <label class="info-item backstory-item"><span>Backstory</span><textarea class="sheet-input sheet-textarea" formControlName="backstory" rows="3"></textarea></label>
+
+                </div>
+            </section>
+
+            <section class="stat-panel defense-panel" aria-labelledby="defense-title">
+                <div class="defense-copy"><p class="eyebrow">DEFENSE</p><h2 id="defense-title">Armor Class</h2><p class="defense-equipped">{{ characterData.armourEquiped?.name ?? 'Unarmored' }}</p></div>
+                <div class="defense-score" aria-label="Armor Class {{ characterData.armorClass }}"><span>AC</span><strong>{{ characterData.armorClass }}</strong></div>
+                <div class="defense-formula" aria-label="Armor Class calculation">
+                    <span>{{ characterData.armorClassBreakdown?.base }} base</span>
+                    <span>+</span><span>{{ formatModifier(characterData.armorClassBreakdown?.proficiency ?? 0) }} proficiency</span>
+                    <span>+</span><span>{{ formatModifier(characterData.armorClassBreakdown?.dexterity ?? 0) }} Dexterity</span>
+                    <span>+</span><span>{{ formatModifier(characterData.armorClassBreakdown?.armor ?? 0) }} armor</span>
+                    @if (characterData.armorClassBreakdown?.otherBonuses) { <span>+</span><span>{{ formatModifier(characterData.armorClassBreakdown.otherBonuses) }} other</span> }
+                    @if (characterData.armorClassBreakdown?.penalties) { <span>{{ formatModifier(characterData.armorClassBreakdown.penalties) }} penalties</span> }
+                    <strong>= {{ characterData.armorClass }} AC</strong>
                 </div>
             </section>
 
             <section class="stat-panel attributes-panel" formGroupName="attributes">
-                <div class="panel-heading"><div><h2>Atributos</h2></div></div>
+                <div class="panel-heading"><div><h2>Attributes</h2></div></div>
                 <div class="attribute-list">
                     @for (attribute of attributesName; track attribute) {
                         <div class="attribute-card">
                             <div class="attribute-name"><span class="attribute-abbreviation">{{ attributeAbbreviations[attribute] }}</span><span>{{ attributeLabels[attribute] }}</span></div>
-                            <div class="attribute-values"><strong class="attribute-modifier">{{ formatModifier(characterData.modifiers?.[attribute] ?? 0) }}</strong><input class="attribute-score-input" type="number" [attr.aria-label]="'Pontuação de ' + attributeLabels[attribute]" [formControlName]="attributeControlNames[attribute]" required></div>
-                            <span class="attribute-caption">MODIFICADOR</span>
+                            <div class="attribute-values"><strong class="attribute-modifier">{{ formatModifier(characterData.modifiers?.[attribute] ?? 0) }}</strong><input class="attribute-score-input" type="number" [attr.aria-label]="'Score for ' + attributeLabels[attribute]" [formControlName]="attributeControlNames[attribute]" required></div>
+                            <span class="attribute-caption">MODIFIER</span>
                         </div>
                     }
                 </div>
             </section>
 
+            <section class="stat-panel inventory-panel">
+                <div class="panel-heading"><div><h2>Equipment & Bulk</h2><p>Bulk: {{ characterData.carriedBulk }}/{{ characterData.bulkCapacity }}{{ characterData.encumbered ? ' - Encumbered' : '' }}</p></div><button matButton="filled" type="button" (click)="openArmourCatalog(armourDialog)">Browse armor</button></div>
+                <div class="coin-purse" aria-label="Equivalent coin balances">
+                    <div><span class="coin-mark gold-coin">GP</span><span><small>Gold</small><strong>{{ characterData.goldBalance }} gp</strong></span></div>
+                    <div><span class="coin-mark silver-coin">SP</span><span><small>Silver</small><strong>{{ characterData.silverBalance }} sp</strong></span></div>
+                    <div><span class="coin-mark copper-coin">CP</span><span><small>Copper</small><strong>{{ characterData.copperBalance }} cp</strong></span></div>
+                </div>
+                <div class="item-add">
+                    <input aria-label="Item name" placeholder="Add an item" [(ngModel)]="itemName" [ngModelOptions]="{standalone: true}">
+                    <input aria-label="Item bulk" type="number" min="0" step="0.1" placeholder="Bulk" [(ngModel)]="itemBulk" [ngModelOptions]="{standalone: true}">
+                    <button matButton="outlined" type="button" [disabled]="!itemName.trim()" (click)="addInventoryItem()">Add item</button>
+                </div>
+                <dialog #armourDialog class="armour-dialog" aria-labelledby="armour-dialog-title">
+                    <div class="dialog-heading"><div><p class="eyebrow">EQUIPMENT SHOP</p><h2 id="armour-dialog-title">Available Armor</h2></div><button matButton="outlined" type="button" (click)="closeArmourCatalog(armourDialog)">Close</button></div>
+                    <p class="dialog-wallet">Equivalent value: {{ characterData.goldBalance }} gp - {{ characterData.silverBalance }} sp - {{ characterData.copperBalance }} cp</p>
+                    <ul class="offer-list">@for (offer of armourOffers; track offer.id) {
+                        <li><div><strong>{{ offer.name }}</strong><span>{{ offer.category }} - AC +{{ offer.bonusCA }} - Bulk {{ offer.bulk }} - STR {{ offer.strengthRequired }}</span></div><span class="offer-price">{{ offerPrices(offer) }}</span><button matButton="filled" type="button" [disabled]="!!buyingArmourId" (click)="buyArmour(offer.id)">{{ buyingArmourId === offer.id ? 'Buying...' : 'Buy' }}</button></li>
+                    }</ul>
+                </dialog>
+                <div class="equipment-table-scroll">
+                    <table class="equipment-table">
+                        <thead><tr><th>Item</th><th>Type</th><th>Bulk</th><th>AC</th><th>Strength</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                        <tbody>
+                            @for (armour of characterData.armourInventory ?? []; track armour.id) {
+                                <tr><th scope="row">{{ armour.name }}</th><td>{{ armour.category }}</td><td>{{ armour.volum }}</td><td>+{{ armour.bonusCA }}</td><td>{{ armour.strenghtNeeded }}</td>
+                                    <td><span class="item-status" [class.equipped-status]="isArmourEquipped(armour)"><span></span>{{ isArmourEquipped(armour) ? 'Equipped' : 'In inventory' }}</span></td>
+                                    <td class="item-actions">
+                                        <button class="icon-action hand-action" [class.is-equipped]="isArmourEquipped(armour)" type="button" [attr.aria-label]="isArmourEquipped(armour) ? 'Unequip ' + armour.name : 'Equip ' + armour.name" [title]="isArmourEquipped(armour) ? 'Unequip armor' : 'Equip armor'" (click)="toggleArmour($index)">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11V5.8a1.45 1.45 0 0 1 2.9 0v4.4-6a1.45 1.45 0 0 1 2.9 0v6-4.7a1.45 1.45 0 0 1 2.9 0v5.1-3.1a1.45 1.45 0 0 1 2.9 0v6.2c0 4.1-2.7 7.3-6.8 7.3h-1.3c-2.1 0-3.6-.9-4.9-2.4L4 14.9a1.6 1.6 0 0 1 2.4-2.1l1.8 1.7V11Z"/></svg>
+                                        </button>
+                                        <button class="icon-action trash-action" type="button" [attr.aria-label]="'Remove ' + armour.name" title="Remove item" (click)="removeArmour($index)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
+                                    </td>
+                                </tr>
+                            }
+                            @for (item of characterData.itemsInventory ?? []; track $index) {
+                                <tr><th scope="row">{{ item.name }}</th><td>Adventuring gear</td><td>{{ item.bulk }}</td><td>-</td><td>-</td><td><span class="item-status"><span></span>In inventory</span></td><td class="item-actions"><span class="icon-action-placeholder"></span><button class="icon-action trash-action" type="button" [attr.aria-label]="'Remove ' + item.name" title="Remove item" (click)="removeInventoryItem($index)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (!(characterData.armourInventory?.length || characterData.itemsInventory?.length)) { <p class="empty-inventory">Your inventory is empty.</p> }
+                </div>
+            </section>
+
             <character-skills-table
-                [skills]="characterData.skillDetails ?? []"
+                [skills]="skillsForTable"
                 [editing]="true"
                 [proficiencyValues]="skillProficiencies"
                 (proficiencyChange)="onProficiencyChange($event)" />
-            @if (saveError) { <p class="save-error" role="alert">{{ saveError }}</p> }
-            @if (saveSuccess) { <p class="save-success" role="status">Alterações aplicadas.</p> }
         </div>
       </section>
     </form>
@@ -62,10 +115,10 @@
 
     <div class="loading">
         <mat-spinner mode="indeterminate"></mat-spinner>
-        <h1>Carregando ...</h1>
+        <h1>Loading...</h1>
     </div>
 }
 
 <footer>
-    <p>Feito por aventureiros, para aventureiros. Pathfinder é uma marca de seus respectivos proprietários.</p>
+    <p>Made by adventurers, for adventurers. Pathfinder is a trademark of its respective owners.</p>
 </footer>

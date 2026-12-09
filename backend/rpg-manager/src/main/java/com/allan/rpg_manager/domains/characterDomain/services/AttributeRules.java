@@ -14,19 +14,20 @@ import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import org.springframework.stereotype.Service;
 
 @Service
-//Classe responsavel por gerir as regras dos atributos principais e secundarios do personagem
+// Applies the rules for a character's primary and secondary attributes.
 public class AttributeRules {
-    //Calcula os modificadores de atributos, ex:8 = -1, 10 = +0, 12 = +1 ...
+    // Calculates attribute modifiers: 8 = -1, 10 = +0, 12 = +1, and so on.
     public Integer calculateModifier(Integer value){
         return (int) Math.floor(value / 2 - 5);
     }
 
     public int calculateExtraSkillsAvailable(CharacterClass characterClass, Map<Attribute, Integer> attributes) {
-        return characterClass.skillsExtra() + calculateModifier(attributes.get(Attribute.INTELLIGENCE));
+        int skillsExtra = characterClass.skillsExtra() + calculateModifier(attributes.get(Attribute.INTELLIGENCE));
+        if(skillsExtra < 0) skillsExtra = 0;
+        return skillsExtra;
     }
 
-    //Calcula os pontos de vida maximos de personagens considerando a Classe,
-    //Ancestralidade,Level e modificadores de constituição
+    // Calculates maximum hit points using class, ancestry, level, and Constitution modifier.
     public Integer calculateMaxHealthPoints(Character character) {
         Ancestry ancestry = character.getAncestry();
         CharacterClass characterClass = character.getCharacterClass();
@@ -38,7 +39,7 @@ public class AttributeRules {
         return healthPoints;
     }
 
-    //calcula os atributos considerando os bônus/debuffers de Ancestralidade,Classe e Bibliografia
+    // Calculates attributes using ancestry, class, and background boosts and flaws.
     public Map<Attribute,Integer> calculateAttributes(Character character){
         return calculateAttributes(character, List.of());
     }
@@ -82,29 +83,28 @@ public class AttributeRules {
         Attribute bibliographyFreeBonus = bibliography.attributeFreeBuffer();
 
         for (Attribute attribute : bibliographyBonus)
-            returnBonusSum(attributesModifieds, attribute, true);
+            applyBonusSum(attributesModifieds, attribute, true);
 
 
         for(Attribute attribute: ancestryBonus)
-            returnBonusSum(attributesModifieds, attribute, true);
+            applyBonusSum(attributesModifieds, attribute, true);
 
         for (Attribute attribute : selectedAncestryBoosts)
-            returnBonusSum(attributesModifieds, attribute, true);
+            applyBonusSum(attributesModifieds, attribute, true);
 
         ancestry.attributeDebuffer().ifPresent
-                (debuffer-> returnBonusSum(attributesModifieds,debuffer,false));
+                (debuffer-> applyBonusSum(attributesModifieds,debuffer,false));
 
-        returnBonusSum(attributesModifieds,primaryAttribute,true);
-        returnBonusSum(attributesModifieds,bibliographyFreeBonus,true);
+        applyBonusSum(attributesModifieds,primaryAttribute,true);
+        applyBonusSum(attributesModifieds,bibliographyFreeBonus,true);
         return attributesModifieds;
     }
 
     //Retorna os atributos somado com o bonus
-    private Map<Attribute,Integer> returnBonusSum(Map<Attribute,Integer>attributes,Attribute attributeBuffer,boolean increase){
+    private void applyBonusSum(Map<Attribute,Integer>attributes, Attribute attributeBuffer, boolean increase){
         int attributeValue = attributes.get(attributeBuffer);
         int bonus = calculateAttributeBonus(attributeValue, increase);
         attributes.compute(attributeBuffer,(k,v) ->attributeValue + bonus);
-        return attributes;
     }
 
     //Calcula quanto vai  ser o bonus/penalidade depedendo do valor do attributo

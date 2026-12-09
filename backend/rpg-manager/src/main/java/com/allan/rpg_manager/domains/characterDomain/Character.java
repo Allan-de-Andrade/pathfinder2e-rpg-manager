@@ -2,14 +2,10 @@ package com.allan.rpg_manager.domains.characterDomain;
 import java.util.*;
 
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
-
 import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Heritage;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,22 +15,25 @@ import lombok.Setter;
 @NoArgsConstructor
 public class Character {
     private Long id;
+    private UUID ownerID;
     private String name;
     private String backstory;
     private int maxHealth;
     private int currentHealth;
     private int level;
+    private Money money = new Money(150, Money.MoneyCategory.SILVER);
+    private Armour armourEquiped;
+    private List<Armour> armourInventory = new ArrayList<>();
+    private List<InventoryItem> itemsInventory = new ArrayList<>();
     private CharacterClass characterClass;
     private Attribute primaryAttribute;
-    private Ancestry ancestry; //raça do personagem
+    private Ancestry ancestry; // character ancestry
     private Bibliography bibliography;  //bibliografia (origem) do personagem
     private Map<Attribute, Integer> attributes;
     private Map<SkillType,Skill> skills = new HashMap<>();
-    private List<Skill> skillsChoiced = new ArrayList<>(); // pericias extras escolhidas pelo usuario
-    private int quantitySkillsExtra;
     private List<Talent> talents = new ArrayList<>();
     private Heritage heritage;
-    private UUID ownerID;
+
     public Character(
             UUID ownerId,
             String name,
@@ -66,14 +65,14 @@ public class Character {
         this.attributes = attributeRules.calculateAttributes(this, ancestryFreeBoosts);
         this.maxHealth = attributeRules.calculateMaxHealthPoints(this);
         this.currentHealth = maxHealth;
-        this.quantitySkillsExtra = attributeRules.calculateExtraSkillsAvailable(characterClass, attributes);
-        applySkillsExtraClass(skillsExtra);
+        int quantitySkillsExtra = attributeRules.calculateExtraSkillsAvailable(characterClass, attributes);
+        applySkillsExtraClass(skillsExtra, quantitySkillsExtra);
     }
 
     public Map<SkillType,Skill> generateDefaultSkills(){
         Map<SkillType,Skill> default_skills = new HashMap<>();
         for(SkillType skillType : SkillType.values()){
-            default_skills.put(skillType,new Skill(skillType,Proficiency.UNTRAINED));
+            default_skills.put(skillType,new Skill(skillType, Proficiency.UNTRAINED));
         }
         return default_skills;
     }
@@ -87,7 +86,7 @@ public class Character {
     }
 
     //function apply extra Skills from class choice by user
-    public void applySkillsExtraClass(List<SkillType> extraSkills){
+    private void applySkillsExtraClass(List<SkillType> extraSkills, int quantitySkillsExtra){
         List<Skill> skills = new ArrayList<>();
 
         for(SkillType skillType : extraSkills){
@@ -116,4 +115,35 @@ public class Character {
         if(heritage.getAncestryRequired().equals(ancestry))
             this.heritage = heritage;
     }
+
+    public int strengthModifier() {
+        Integer strength = attributes == null ? null : attributes.get(Attribute.STRENGTH);
+        if (strength == null) throw new IllegalStateException("Strength is required for carrying capacity");
+        return (int) Math.floor(strength / 2.0 - 5);
+    }
+
+    public int bulkCapacity() { return Math.max(1, 10 + strengthModifier()); }
+
+    public double carriedBulk() {
+        return armourInventory.stream().mapToInt(Armour::getVolum).sum()
+                + itemsInventory.stream().mapToDouble(InventoryItem::getBulk).sum();
+    }
+
+    public boolean encumbered() { return carriedBulk() > Math.max(1, 5 + strengthModifier()); }
+
+    public void addItem(InventoryItem item) {
+        Objects.requireNonNull(item, "Item is required");
+        if (item.getName() == null || item.getName().isBlank() || !Double.isFinite(item.getBulk()) || item.getBulk() < 0)
+            throw new IllegalArgumentException("Item name and a non-negative Bulk are required");
+        if (carriedBulk() + item.getBulk() > bulkCapacity())
+            throw new IllegalArgumentException("Carrying capacity exceeded");
+        itemsInventory.add(item);
+    }
+
+    public void removeInventoryItem(int inventoryIndex) {
+        if (itemsInventory == null || inventoryIndex < 0 || inventoryIndex >= itemsInventory.size())
+            throw new IllegalArgumentException("Item not found in inventory");
+        itemsInventory.remove(inventoryIndex);
+    }
+
 }

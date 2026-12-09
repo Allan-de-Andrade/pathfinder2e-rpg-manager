@@ -1,17 +1,17 @@
-<mat-dialog-content class="option-detail">
+﻿<mat-dialog-content class="option-detail">
   <p class="option-kind">{{ data.kind }}</p>
   <h2>{{ data.option['name'] }}</h2>
   @if (data.option['description']) {
     <p class="option-description">{{ data.option['description'] }}</p>
   }
 
-  @if (data.kind === 'Raça' && freeBoostCount > 0) {
+  @if (data.kind === 'Ancestry' && freeBoostCount > 0) {
     <section class="ancestry-boost-picker">
-      <h3>Escolha {{ freeBoostCount }} melhoria(s) livre(s)</h3>
-      <p>Melhorias fixas: {{ fixedBoostSummary }}. Selecione atributos diferentes.</p>
+      <h3>Choose {{ freeBoostCount }} free boost(s)</h3>
+      <p>Fixed boosts: {{ fixedBoostSummary }}. Select different attributes.</p>
       <mat-form-field appearance="outline" class="ancestry-boost-field">
-        <mat-label>Atributos para as melhorias livres</mat-label>
-        <mat-select aria-label="Atributos para as melhorias livres" [formControl]="freeBoostSelection" multiple>
+        <mat-label>Free boost attributes</mat-label>
+        <mat-select aria-label="Free boost attributes" [formControl]="freeBoostSelection" multiple>
           @for (attribute of attributeChoices; track attribute) {
             <mat-option [value]="attribute" [disabled]="isAttributeDisabled(attribute)">
               {{ attributeLabels[attribute] }}
@@ -20,18 +20,18 @@
         </mat-select>
       </mat-form-field>
       @if (freeBoostSelection.invalid) {
-        <p class="boost-count-hint">Escolhidas: {{ freeBoostSelection.value.length }} / {{ freeBoostCount }}</p>
+        <p class="boost-count-hint">Selected: {{ freeBoostSelection.value.length }} / {{ freeBoostCount }}</p>
       }
     </section>
   }
 
-  @if (data.kind === 'Classe') {
+  @if (data.kind === 'Class') {
     <section class="primary-attribute-picker">
-      <h3>Escolha o atributo primário</h3>
-      <p>Esse atributo é usado pela classe na sua ficha.</p>
+      <h3>Choose a key attribute</h3>
+      <p>This attribute is used by your class on your character sheet.</p>
       <mat-form-field appearance="outline" class="ancestry-boost-field">
-        <mat-label>Atributo primário</mat-label>
-        <mat-select aria-label="Atributo primário" [formControl]="primaryAttributeSelection">
+        <mat-label>Key attribute</mat-label>
+        <mat-select aria-label="Key attribute" [formControl]="primaryAttributeSelection">
           @for (attribute of primaryAttributeChoices; track attribute) {
             <mat-option [value]="attribute">{{ attributeLabels[attribute] }}</mat-option>
           }
@@ -40,6 +40,20 @@
     </section>
   }
 
+  @if (data.kind === 'Background') {
+    <section class="primary-attribute-picker">
+      <h3>Choose the free boost attribute</h3>
+      <p>Select which attribute receives the background boost.</p>
+      <mat-form-field appearance="outline" class="ancestry-boost-field">
+        <mat-label>Background Attribute</mat-label>
+        <mat-select aria-label="Background Attribute" [formControl]="bibliographyAttributeSelection" required>
+          @for (attribute of attributeChoices; track attribute) {
+            <mat-option [value]="attribute">{{ attributeLabels[attribute] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </section>
+  }
   <dl>
     @for (detail of details; track detail.label) {
       <div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>
@@ -47,11 +61,11 @@
   </dl>
 </mat-dialog-content>
 <mat-dialog-actions class="option-dialog-actions">
-  <button matButton="outlined" mat-dialog-close>Cancelar</button>
+  <button matButton="outlined" mat-dialog-close>Cancel</button>
   <button
     matButton="filled"
-    [disabled]="(data.kind === 'Raça' && freeBoostSelection.invalid) || (data.kind === 'Classe' && !isPrimaryAttributeAllowed())"
+    [disabled]="(data.kind === 'Ancestry' && freeBoostSelection.invalid) || (data.kind === 'Class' && !isPrimaryAttributeAllowed()) || (data.kind === 'Background' && !bibliographyAttributeSelection.value)"
     [mat-dialog-close]="confirmationResult()">
-    Escolher esta opção
+    Choose this option
   </button>
 </mat-dialog-actions>

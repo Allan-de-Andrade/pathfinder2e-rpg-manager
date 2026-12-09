@@ -1,21 +1,21 @@
 <main>
 
     <form [formGroup]="registerForm">
-        <p class="eyebrow">SUA PRÓXIMA AVENTURA</p>
-        <h1>Crie sua conta</h1>
-        <p class="register-intro">Um lugar para reunir heróis, histórias e jornadas.</p>
+        <p class="eyebrow">YOUR NEXT ADVENTURE</p>
+        <h1>Create Your Account</h1>
+        <p class="register-intro">A place to bring heroes, stories, and journeys together.</p>
         <mat-form-field>
-            <mat-label>Nome de aventureiro</mat-label>
+            <mat-label>Adventurer Name</mat-label>
             <input matInput name="username" formControlName="username" required>
         </mat-form-field>
 
         @if(submited && registerForm.get('username')?.hasError('required')){
-        <p>Username requerido</p>
+        <p>Username is required</p>
         }
 
         @else if(submited && registerForm.get('username')?.hasError('minlength'))
         {
-        <p>Username precisa ser maior que 4 caracteres</p>
+        <p>Username must be at least 4 characters</p>
         }
 
         <mat-form-field>
@@ -24,30 +24,30 @@
 
         </mat-form-field>
         @if(submited && registerForm.get('email')?.hasError('required')){
-        <p>Email requerido</p>
+        <p>Email is required</p>
         }
         @else if(submited && registerForm.get('email')?.hasError('email'))
         {
-        <p>Email invalido</p>
+        <p>Invalid email</p>
         }
         <mat-form-field>
-            <mat-label>Senha</mat-label>
+            <mat-label>Password</mat-label>
             <input matInput type="password" name="password" formControlName="password" required>
         </mat-form-field>
 
         @if(submited && registerForm.get('password')?.hasError('required')){
-        <p>Senha requerida</p>
+        <p>Password is required</p>
         }
 
         @else if(submited && registerForm.get('password')?.hasError('minlength'))
         {
-        <p>Senha precisa ser maior que 8 caracteres</p>
+        <p>Password must be at least 8 characters</p>
         }
 
-        <button matButton="filled" type="submit" (click)="submit()">Cadastrar</button>
-        <h3>Ou cadastre-se com</h3>
-        <button matButton="outlined" class="google-button" (click)="auth.loginGoogle()"><span class="google-mark">G</span> Continuar com Google</button>
-        <p class="login-link">Já tem uma conta? <a href="/login">Entrar</a></p>
+        <button matButton="filled" type="submit" (click)="submit()">Register</button>
+        <h3>Or register with</h3>
+        <button matButton="outlined" class="google-button" (click)="auth.loginGoogle()"><span class="google-mark">G</span> Continue with Google</button>
+        <p class="login-link">Already have an account? <a href="/login">Sign in</a></p>
     </form>
     
 </main>

@@ -35,7 +35,7 @@ export class DeleteDialogue {
         this.dialogRef.close();
         this.router.navigate(['/']);
       },
-      error: error => alert('Erro ao excluir personagem: ' + error),
+      error: error => alert('Could not delete character: ' + error),
     });
   }
 }

@@ -55,10 +55,10 @@ export class Login {
 
         error: (err:HttpErrorResponse) => {
           if(err.status === 401){
-            alert("Credenciais inválidas")
+            alert("Invalid credentials")
           }
           else{
-            alert("Erro ao fazer login, tente novamente mais tarde ")
+            alert("Sign-in failed. Please try again later.")
           }
         }
       })

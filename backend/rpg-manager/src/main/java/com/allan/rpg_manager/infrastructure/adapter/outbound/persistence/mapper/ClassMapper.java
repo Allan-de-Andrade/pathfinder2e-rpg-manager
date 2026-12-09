@@ -44,6 +44,7 @@ public class ClassMapper {
         entity.setFreePrimaryAttribute(characterClass.freePrimaryAttribute());
         entity.setFixedSkills(skillMapper.toSkillMap(characterClass.fixedSkills()));
         entity.setSkillsExtra(characterClass.skillsExtra());
+        entity.setArmourProficiencies(characterClass.armourProficiencies());
         return entity;
     }
 
@@ -67,7 +68,8 @@ public class ClassMapper {
                         : new ArrayList<>(entity.getPrimaryAttributeOptions()),
                 entity.isFreePrimaryAttribute(),
                 skillMapper.toSkillList(entity.getFixedSkills()),
-                entity.getSkillsExtra()
+                entity.getSkillsExtra(),
+                entity.getArmourProficiencies()
         );
     }
 

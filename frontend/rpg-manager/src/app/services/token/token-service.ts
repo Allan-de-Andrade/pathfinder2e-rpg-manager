@@ -40,7 +40,7 @@ export class TokenService {
       return Date.now() > expiry;
     } 
     catch (e) {
-      return true; // se não conseguir decodificar, considera expirado
+      return true; // If decoding fails, treat the token as expired.
     }
   }
 

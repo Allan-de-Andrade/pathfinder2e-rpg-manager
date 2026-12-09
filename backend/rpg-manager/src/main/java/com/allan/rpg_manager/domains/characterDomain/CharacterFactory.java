@@ -8,7 +8,6 @@ import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,7 +35,7 @@ public class CharacterFactory {
             Bibliography bibliography
     ) {
 
-        if (!characterClass.allowsPrimaryAttribute(primaryAttribute)) {
+        if (characterClass.allowsPrimaryAttribute(primaryAttribute)) {
             throw new IllegalArgumentException("selected primary attribute is not allowed for this class");
         }
 
