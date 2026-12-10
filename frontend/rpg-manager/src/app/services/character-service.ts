@@ -11,8 +11,8 @@ export class CharacterService {
   private readonly character_url = "http://localhost:8080/api/character"
   private readonly search_options = "http://localhost:8080/api/options"
   
-  list():Observable<any>{
-    return this.http.get(`${this.character_url}/all`)
+  list(page = 0, size = 15):Observable<any[]>{
+    return this.http.get<any[]>(`${this.character_url}/all`, { params: { page, size } })
   }
   
   listClasses():Observable<any>{
@@ -38,8 +38,8 @@ export class CharacterService {
   create(requestBody:any):Observable<any>{
     return this.http.post(`${this.character_url}/save`, requestBody)
   }
-  armourCatalog(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.character_url}/armour/catalog`)
+  armourCatalog(characterId: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.character_url}/${characterId}/armour/catalog`)
   }
   buyArmour(characterId: string, armourId: string): Observable<any> {
     return this.http.post(`${this.character_url}/${characterId}/armour/purchase`, { armourId })

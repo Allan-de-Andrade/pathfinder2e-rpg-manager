@@ -117,6 +117,7 @@ export class CharacterView implements OnInit {
       next: (data) => {
         this.characterData = data;
         this.populateEditor(data);
+        this.loadArmourCatalog();
         this.cdr.detectChanges();
       },
       error: (e) => {
@@ -124,7 +125,14 @@ export class CharacterView implements OnInit {
         this.cdr.detectChanges();
       }
     });
-    this.service.armourCatalog().subscribe({ next: offers => this.armourOffers = offers });
+  }
+
+  private loadArmourCatalog(): void {
+    if (!this.characterData) return;
+    this.service.armourCatalog(String(this.characterData.id)).subscribe({
+      next: offers => { this.armourOffers = offers; this.cdr.detectChanges(); },
+      error: error => console.error('Could not load armor purchase eligibility.', error),
+    });
   }
 
   openArmourCatalog(dialog: HTMLDialogElement): void { dialog.showModal(); }
@@ -134,7 +142,7 @@ export class CharacterView implements OnInit {
     if (!this.characterData || this.buyingArmourId) return;
     this.buyingArmourId = armourId;
     this.service.buyArmour(String(this.characterData.id), armourId).subscribe({
-      next: data => { this.characterData = data; this.buyingArmourId = ''; this.snackBar.open('Armor purchased.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      next: data => { this.characterData = data; this.buyingArmourId = ''; this.loadArmourCatalog(); this.snackBar.open('Armor purchased.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: error => {
         this.buyingArmourId = '';
         const message = typeof error?.error?.message === 'string' && error.error.message.trim()
@@ -177,7 +185,7 @@ export class CharacterView implements OnInit {
   removeArmour(inventoryIndex: number): void {
     if (!this.characterData) return;
     this.service.removeArmour(String(this.characterData.id), inventoryIndex).subscribe({
-      next: data => { this.characterData = data; this.snackBar.open('Armor removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      next: data => { this.characterData = data; this.loadArmourCatalog(); this.snackBar.open('Armor removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: () => this.snackBar.open('Could not remove armor.', 'Close', { duration: 3500 }),
     });
   }
@@ -185,7 +193,7 @@ export class CharacterView implements OnInit {
   removeInventoryItem(inventoryIndex: number): void {
     if (!this.characterData) return;
     this.service.removeInventoryItem(String(this.characterData.id), inventoryIndex).subscribe({
-      next: data => { this.characterData = data; this.snackBar.open('Item removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      next: data => { this.characterData = data; this.loadArmourCatalog(); this.snackBar.open('Item removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: () => this.snackBar.open('Could not remove item.', 'Close', { duration: 3500 }),
     });
   }
@@ -201,6 +209,7 @@ export class CharacterView implements OnInit {
     this.service.addInventoryItem(String(this.characterData.id), { name: this.itemName.trim(), bulk: Number(this.itemBulk) }).subscribe({
       next: data => {
         this.characterData = data;
+        this.loadArmourCatalog();
         this.itemName = '';
         this.snackBar.open('Item added to inventory.', 'Close', { duration: 3000, panelClass: ['snackbar-success'] });
         this.cdr.detectChanges();
@@ -265,6 +274,7 @@ export class CharacterView implements OnInit {
       next: updatedCharacter => {
         this.characterData = updatedCharacter;
         this.populateEditor(updatedCharacter);
+        this.loadArmourCatalog();
         this.saving = false;
         this.cdr.detectChanges();
         this.snackBar.open('Changes saved.', 'Close', { duration: 3000, panelClass: ['snackbar-success'] })

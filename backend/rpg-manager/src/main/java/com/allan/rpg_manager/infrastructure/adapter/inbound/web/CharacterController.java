@@ -76,6 +76,14 @@ public class CharacterController {
         return ResponseEntity.ok(armourRules.availableArmour());
     }
 
+    @GetMapping("/{characterId}/armour/catalog")
+    public ResponseEntity<List<ArmourRules.ArmourOfferAvailability>> armourCatalogForCharacter(
+            @PathVariable Long characterId, Authentication authentication) throws AccessDeniedException {
+        UUID userId = authenticatedUserPort.getAuthenticatedUserId(authentication);
+        Character character = characterUseCase.findById(userId, characterId);
+        return ResponseEntity.ok(armourRules.availableArmour(character));
+    }
+
     public record BuyArmourRequest(String armourId) {}
 
     @PostMapping("/{characterId}/armour/purchase")

@@ -116,8 +116,12 @@ export class OptionDetailDialog {
   }
 
   get details(): { label: string; value: string }[] {
-    const hidden = new Set(['id', 'name', 'description', 'attributesbonus', 'attributefreeboosts', 'primaryattribute', 'allowedprimaryattributes']);
-    return Object.entries(this.data.option)
+    const hidden = new Set([
+      'id', 'name', 'description', 'attributesbonus', 'attributefreeboosts',
+      'primaryattribute', 'allowedprimaryattributes', 'fixedskills', 'skills',
+      'attributesfixedbuffer', 'attributefreebuffer',
+    ]);
+    const details = Object.entries(this.data.option)
       .filter(([key, value]) => !hidden.has(key.toLowerCase()) && value !== null && value !== undefined && value !== '')
       .map(([label, value]) => ({
         label: label.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()),
@@ -125,5 +129,28 @@ export class OptionDetailDialog {
           ? value.map(item => typeof item === 'object' ? item.name ?? JSON.stringify(item) : item).join(', ')
           : typeof value === 'object' ? JSON.stringify(value) : String(value),
       }));
+
+    if (this.data.kind === 'Class') {
+      details.unshift({ label: 'Trained skills', value: this.formatSkills(this.data.option['fixedSkills']) });
+    } else if (this.data.kind === 'Background') {
+      details.unshift({ label: 'Trained skills', value: this.formatSkills(this.data.option['skills']) });
+      const fixedBoosts = (this.data.option['attributesFixedBuffer'] ?? []) as Attribute[];
+      if (fixedBoosts.length) {
+        details.push({ label: 'Fixed attribute boosts', value: fixedBoosts.map(attribute => this.attributeLabels[attribute]).join(', ') });
+      }
+    }
+
+    return details;
+  }
+
+  private formatSkills(skills: any[] | undefined): string {
+    if (!skills?.length) return 'None';
+    return skills.map(skill => {
+      const type = typeof skill === 'string' ? skill : skill.type;
+      const name = String(type ?? '').toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+      const proficiency = typeof skill === 'string' ? '' : skill.proficiency;
+      const rank = proficiency ? String(proficiency).toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase()) : '';
+      return rank ? `${name} (${rank})` : name;
+    }).join(', ');
   }
 }

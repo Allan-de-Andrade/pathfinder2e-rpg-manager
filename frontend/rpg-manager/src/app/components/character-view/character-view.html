@@ -75,7 +75,14 @@
                     <div class="dialog-heading"><div><p class="eyebrow">EQUIPMENT SHOP</p><h2 id="armour-dialog-title">Available Armor</h2></div><button matButton="outlined" type="button" (click)="closeArmourCatalog(armourDialog)">Close</button></div>
                     <p class="dialog-wallet">Equivalent value: {{ characterData.goldBalance }} gp - {{ characterData.silverBalance }} sp - {{ characterData.copperBalance }} cp</p>
                     <ul class="offer-list">@for (offer of armourOffers; track offer.id) {
-                        <li><div><strong>{{ offer.name }}</strong><span>{{ offer.category }} - AC +{{ offer.bonusCA }} - Bulk {{ offer.bulk }} - STR {{ offer.strengthRequired }}</span></div><span class="offer-price">{{ offerPrices(offer) }}</span><button matButton="filled" type="button" [disabled]="!!buyingArmourId" (click)="buyArmour(offer.id)">{{ buyingArmourId === offer.id ? 'Buying...' : 'Buy' }}</button></li>
+                        <li>
+                          <div>
+                            <strong>{{ offer.name }}</strong>
+                            <span>{{ offer.category }} - AC +{{ offer.bonusCA }} - Bulk {{ offer.bulk }} - STR {{ offer.strengthRequired }}</span>
+                            @if (!offer.canPurchase && offer.purchaseRestriction) { <span class="offer-restriction">{{ offer.purchaseRestriction }}</span> }
+                          </div>
+                          <span class="offer-price">{{ offerPrices(offer) }}</span>
+                          <button matButton="filled" type="button" [disabled]="!offer.canPurchase || !!buyingArmourId" [title]="offer.purchaseRestriction ?? ''" (click)="buyArmour(offer.id)">{{ buyingArmourId === offer.id ? 'Buying...' : 'Buy' }}</button></li>
                     }</ul>
                 </dialog>
                 <div class="equipment-table-scroll">

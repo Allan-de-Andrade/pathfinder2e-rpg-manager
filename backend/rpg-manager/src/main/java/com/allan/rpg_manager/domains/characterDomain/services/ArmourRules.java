@@ -19,6 +19,11 @@ public class ArmourRules {
                               ArmourCategory category, int bonusCA, int maxDexBonus,
                               int strengthRequired, int speedPenalty, int bulk) {}
 
+    public record ArmourOfferAvailability(String id, String name, int price, Money.MoneyCategory denomination,
+                                          ArmourCategory category, int bonusCA, int maxDexBonus,
+                                          int strengthRequired, int speedPenalty, int bulk,
+                                          boolean canPurchase, String purchaseRestriction) {}
+
     public record ArmorClassBreakdown(int base, int dexterity, int proficiency, int armor,
                                       int otherBonuses, int penalties) {
         public int total() { return base + dexterity + proficiency + armor + otherBonuses + penalties; }
@@ -37,6 +42,15 @@ public class ArmourRules {
     );
 
     public List<ArmourOffer> availableArmour() { return ARMOUR_OFFERS; }
+
+    public List<ArmourOfferAvailability> availableArmour(Character character) {
+        return ARMOUR_OFFERS.stream().map(offer -> {
+            String restriction = purchaseRestriction(character, offer);
+            return new ArmourOfferAvailability(offer.id(), offer.name(), offer.price(), offer.denomination(),
+                    offer.category(), offer.bonusCA(), offer.maxDexBonus(), offer.strengthRequired(),
+                    offer.speedPenalty(), offer.bulk(), restriction == null, restriction);
+        }).toList();
+    }
 
     public void buyArmour(Character character, String armourId) {
         ArmourOffer offer = ARMOUR_OFFERS.stream().filter(item -> item.id().equals(armourId)).findFirst()
@@ -58,12 +72,33 @@ public class ArmourRules {
     private void validatePurchase(Character character, Armour armour) {
         Integer strength = character.getAttributes() == null ? null : character.getAttributes().get(Attribute.STRENGTH);
         if (strength == null) throw new IllegalStateException("Strength is required to buy armor.");
+
         if (strength < armour.getStrenghtNeeded())
             throw new IllegalArgumentException("Your Strength is too low. " + armour.getName() + " requires Strength " + armour.getStrenghtNeeded() + ".");
+
         if (character.carriedBulk() + armour.getVolum() > character.bulkCapacity())
             throw new IllegalArgumentException("Not enough carrying capacity. This armor requires " + armour.getVolum() + " Bulk, and your maximum is " + character.bulkCapacity() + ".");
+
         if (character.getMoney().toCopperPieces() < armour.getPriceGold().toCopperPieces())
             throw new IllegalArgumentException("Not enough money. This armor costs " + armour.getPriceGold().getValue() + " " + armour.getPriceGold().getCategory().name().toLowerCase() + " pieces.");
+    }
+
+    private String purchaseRestriction(Character character, ArmourOffer offer) {
+        Armour armour = new Armour();
+        armour.setName(offer.name());
+        armour.setPriceGold(new Money(offer.price(), offer.denomination()));
+        armour.setCategory(offer.category());
+        armour.setBonusCA(offer.bonusCA());
+        armour.setMaxDexBonus(offer.maxDexBonus());
+        armour.setStrenghtNeeded(offer.strengthRequired());
+        armour.setSpeedDebuffer(offer.speedPenalty());
+        armour.setVolum(offer.bulk());
+        try {
+            validatePurchase(character, armour);
+            return null;
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            return exception.getMessage();
+        }
     }
 
     public void equipArmour(Character character, int inventoryIndex) {
@@ -77,7 +112,8 @@ public class ArmourRules {
         Armour removed = getArmour(character, inventoryIndex);
         character.getArmourInventory().remove(inventoryIndex);
         Armour equipped = character.getArmourEquiped();
-        if (equipped != null && Objects.equals(equipped.getId(), removed.getId())) character.setArmourEquiped(null);
+        if (equipped != null && Objects.equals(equipped.getId(), removed.getId()))
+            character.setArmourEquiped(null);
     }
 
     private Armour getArmour(Character character, int inventoryIndex) {
@@ -121,9 +157,5 @@ public class ArmourRules {
         int proficiencyBonus = proficiency == Proficiency.UNTRAINED ? 0 : character.getLevel() + proficiency.getBonus();
         int armorBonus = equipped == null ? 0 : equipped.getBonusCA();
         return new ArmorClassBreakdown(10, dexterityModifier, proficiencyBonus, armorBonus, otherBonuses, penalties);
-    }
-
-    public int calculateArmorClass(Character character, int otherBonuses, int penalties) {
-        return armorClassBreakdown(character, otherBonuses, penalties).total();
     }
 }

@@ -16,6 +16,12 @@
 
             </div>
         }
+        @if(loadError && !loadingCharacters) {
+            <div id="loading" role="alert">
+                <h2>Could not load your characters</h2>
+                <button matButton="filled" (click)="retry()">Try again</button>
+            </div>
+        }
         @if (characters.length === 0 && !loadingCharacters) {
             <div id="loading" class="empty-state">
                 <span class="empty-sigil" aria-hidden="true">✧</span>
@@ -27,6 +33,7 @@
         }
 
         <div id="characters">
+            @if(!loadingCharacters && !loadError) {
             @for (character of characters; track $index) {
             <mat-card class="character-card" appearance="outlined">
                 <mat-card-header>
@@ -49,7 +56,15 @@
                 </mat-card-actions>
             </mat-card>
             }
+            }
         </div>
+        @if((hasNextPage || pageIndex > 0) && !loadingCharacters && !loadError) {
+            <nav class="pagination" aria-label="Character pages">
+                <button matButton="outlined" [disabled]="pageIndex === 0" (click)="changePage(pageIndex - 1)">Previous</button>
+                <span>Page {{ pageIndex + 1 }}</span>
+                <button matButton="outlined" [disabled]="!hasNextPage" (click)="changePage(pageIndex + 1)">Next</button>
+            </nav>
+        }
     </section>
 </main>
 

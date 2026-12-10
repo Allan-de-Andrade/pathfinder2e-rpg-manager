@@ -42,11 +42,11 @@
 
   @if (data.kind === 'Background') {
     <section class="primary-attribute-picker">
-      <h3>Choose the free boost attribute</h3>
-      <p>Select which attribute receives the background boost.</p>
+      <h3>Choose one additional attribute boost</h3>
+      <p>The background also grants the fixed boost(s) listed below. Choose one different attribute for its free boost.</p>
       <mat-form-field appearance="outline" class="ancestry-boost-field">
-        <mat-label>Background Attribute</mat-label>
-        <mat-select aria-label="Background Attribute" [formControl]="bibliographyAttributeSelection" required>
+        <mat-label>Free background boost</mat-label>
+        <mat-select aria-label="Free background boost" [formControl]="bibliographyAttributeSelection" required>
           @for (attribute of attributeChoices; track attribute) {
             <mat-option [value]="attribute">{{ attributeLabels[attribute] }}</mat-option>
           }

@@ -86,10 +86,12 @@ export class CreateCharacter {
   ngOnInit() {
 
     this.choicesForm.controls.ancestryFreeBoosts.setValidators((control: AbstractControl): ValidationErrors | null => {
+
       const ancestry = this.selectedAncestry;
       const selected = (control.value ?? []) as Attribute[];
       const fixed = ancestry?.attributesBonus ?? [];
       const required = ancestry?.attributeFreeBoosts ?? 0;
+
       if (selected.length !== required) return { ancestryBoostCount: { required, actual: selected.length } };
       if (new Set(selected).size !== selected.length || selected.some(attribute => fixed.includes(attribute))) {
         return { duplicateAncestryBoost: true };
