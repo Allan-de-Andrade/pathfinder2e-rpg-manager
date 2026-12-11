@@ -316,8 +316,9 @@ export class CreateCharacter {
       )
 
       this.service.create(character).subscribe({
-          next(data:any) {
+          next: (data:any) => {
             console.log(data)
+            this.router.navigate(['/character', data.id])
           },
           error(e){
             console.log(e)
@@ -326,7 +327,6 @@ export class CreateCharacter {
           }
         }
       )
-      this.router.navigate(["/"]);
     }
   }
 }

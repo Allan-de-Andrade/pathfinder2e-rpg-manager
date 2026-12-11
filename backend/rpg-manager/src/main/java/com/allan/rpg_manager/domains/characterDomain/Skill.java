@@ -14,14 +14,4 @@ public class Skill {
     final private SkillType type;
     private Proficiency proficiency = Proficiency.UNTRAINED;
 
-    public int calculateValue(int attributeValue,int level){
-        if(proficiency != Proficiency.UNTRAINED)
-            return attributeValue + proficiency.getBonus() + level;
-        return attributeValue;
-    }
-    public void upgrade(Proficiency newProficiency){
-        if(newProficiency.ordinal() > this.proficiency.ordinal()){
-            this.proficiency = newProficiency;
-        }
-    }
 }

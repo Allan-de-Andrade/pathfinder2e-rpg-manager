@@ -1,10 +1,11 @@
 package com.allan.rpg_manager.domains.characterDomain;
 import java.util.*;
 
+
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
-import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
+import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,7 +27,7 @@ public class Character {
     private List<Armour> armourInventory = new ArrayList<>();
     private List<InventoryItem> itemsInventory = new ArrayList<>();
     private CharacterClass characterClass;
-    private Attribute primaryAttribute;
+    private Attribute keyAttribute;
     private Ancestry ancestry; // character ancestry
     private Bibliography bibliography;  //bibliografia (origem) do personagem
     private Map<Attribute, Integer> attributes;
@@ -40,7 +41,7 @@ public class Character {
             String backstory,
             int level,
             Map<Attribute, Integer> attributes,
-            Attribute primaryAttribute,
+            Attribute keyAttribute,
             Ancestry ancestry,
             CharacterClass characterClass,
             Bibliography bibliography
@@ -53,52 +54,18 @@ public class Character {
         this.backstory = backstory;
         this.level = level;
         this.attributes = attributes;
-        this.primaryAttribute = primaryAttribute;
+        this.keyAttribute = keyAttribute;
         this.ancestry = ancestry;
         this.characterClass = characterClass;
         this.bibliography = bibliography;
-        this.skills = generateDefaultSkills();
-        applySkills(characterClass.fixedSkills());
-        applySkills(bibliography.skills());
     }
-    public void completeCreation(AttributeRules attributeRules,List<SkillType> skillsExtra,List<Attribute> ancestryFreeBoosts){
+
+    public void completeCreation(AttributeRules attributeRules, SkillService skillService, List<SkillType> skillsExtra,List<Attribute> ancestryFreeBoosts){
         this.attributes = attributeRules.calculateAttributes(this, ancestryFreeBoosts);
         this.maxHealth = attributeRules.calculateMaxHealthPoints(this);
         this.currentHealth = maxHealth;
-        int quantitySkillsExtra = attributeRules.calculateExtraSkillsAvailable(characterClass, attributes);
-        applySkillsExtraClass(skillsExtra, quantitySkillsExtra);
-    }
-
-    public Map<SkillType,Skill> generateDefaultSkills(){
-        Map<SkillType,Skill> default_skills = new HashMap<>();
-        for(SkillType skillType : SkillType.values()){
-            default_skills.put(skillType,new Skill(skillType, Proficiency.UNTRAINED));
-        }
-        return default_skills;
-    }
-
-    public void applySkills(List<Skill> sourceSkills){
-        for(Skill skill : sourceSkills){
-            Skill characterSkill = this.skills.get(skill.getType());
-            characterSkill.upgrade(skill.getProficiency());
-            this.skills.replace(characterSkill.getType(),characterSkill);
-        }
-    }
-
-    //function apply extra Skills from class choice by user
-    private void applySkillsExtraClass(List<SkillType> extraSkills, int quantitySkillsExtra){
-        List<Skill> skills = new ArrayList<>();
-
-        for(SkillType skillType : extraSkills){
-            Skill skill = new Skill(skillType,Proficiency.TRAINED);
-            skills.add(skill);
-        }
-
-        if(extraSkills.size() == quantitySkillsExtra){
-            applySkills(skills);
-        }
-        else
-            throw new IllegalArgumentException("extra skills need to be " + quantitySkillsExtra + " skills for be applied");
+        int extraSkillsAvailable = skillService.calculateExtraSkillsAvailable(characterClass,attributes);
+        skillService.applyClassSkills(skills, skillsExtra,extraSkillsAvailable);
     }
 
     public void setCurrentHealth(int health){
@@ -116,20 +83,22 @@ public class Character {
             this.heritage = heritage;
     }
 
-    public int strengthModifier() {
-        Integer strength = attributes == null ? null : attributes.get(Attribute.STRENGTH);
-        if (strength == null) throw new IllegalStateException("Strength is required for carrying capacity");
-        return (int) Math.floor(strength / 2.0 - 5);
+    public int bulkCapacity() {
+        int strenght = getAttributes().get(Attribute.STRENGTH);
+        int strengthModifier = new AttributeRules().calculateModifier(strenght);
+        return Math.max(1, 10 + strengthModifier);
     }
-
-    public int bulkCapacity() { return Math.max(1, 10 + strengthModifier()); }
 
     public double carriedBulk() {
         return armourInventory.stream().mapToInt(Armour::getVolum).sum()
                 + itemsInventory.stream().mapToDouble(InventoryItem::getBulk).sum();
     }
 
-    public boolean encumbered() { return carriedBulk() > Math.max(1, 5 + strengthModifier()); }
+    public boolean encumbered() {
+        int strenght = getAttributes().get(Attribute.STRENGTH);
+        int strengthModifier = new AttributeRules().calculateModifier(strenght);
+        return carriedBulk() > Math.max(1, 5 + strengthModifier);
+    }
 
     public void addItem(InventoryItem item) {
         Objects.requireNonNull(item, "Item is required");

@@ -21,12 +21,6 @@ public class AttributeRules {
         return (int) Math.floor(value / 2 - 5);
     }
 
-    public int calculateExtraSkillsAvailable(CharacterClass characterClass, Map<Attribute, Integer> attributes) {
-        int skillsExtra = characterClass.skillsExtra() + calculateModifier(attributes.get(Attribute.INTELLIGENCE));
-        if(skillsExtra < 0) skillsExtra = 0;
-        return skillsExtra;
-    }
-
     // Calculates maximum hit points using class, ancestry, level, and Constitution modifier.
     public Integer calculateMaxHealthPoints(Character character) {
         Ancestry ancestry = character.getAncestry();
@@ -45,14 +39,14 @@ public class AttributeRules {
     }
 
     public Map<Attribute,Integer> calculateAttributes(Character character, List<Attribute> ancestryFreeBoosts){
-        Attribute primaryAttribute = character.getPrimaryAttribute() == null
-                ? character.getCharacterClass().primaryAttribute()
-                : character.getPrimaryAttribute();
+        Attribute keyAttribute = character.getKeyAttribute() == null
+                ? character.getCharacterClass().allowedPrimaryAttributes().stream().findFirst().orElse(null)
+                : character.getKeyAttribute();
         return calculateAttributes(
                 character.getAttributes(),
                 character.getAncestry(),
                 character.getBibliography(),
-                primaryAttribute,
+                keyAttribute,
                 ancestryFreeBoosts
         );
     }
@@ -63,28 +57,33 @@ public class AttributeRules {
             Bibliography bibliography,
             Attribute primaryAttribute,
             List<Attribute> ancestryFreeBoosts) {
-        Map<Attribute,Integer> attributesModifieds = new HashMap<>(baseAttributes);
 
+        Map<Attribute,Integer> attributesModifieds = new HashMap<>(baseAttributes);
         List<Attribute> bibliographyBonus = bibliography.attributesFixedBuffer();
+
         List<Attribute> ancestryBonus = ancestry.attributesBonus() == null
                 ? List.of()
                 : ancestry.attributesBonus();
+
         List<Attribute> selectedAncestryBoosts = ancestryFreeBoosts == null ? List.of() : ancestryFreeBoosts;
+
         int expectedFreeBoosts = ancestry.attributeFreeBoosts();
         if (selectedAncestryBoosts.size() != expectedFreeBoosts) {
             throw new IllegalArgumentException("ancestry requires exactly " + expectedFreeBoosts + " free attribute boosts");
         }
+
         Set<Attribute> uniqueBoosts = new HashSet<>(ancestryBonus);
+
         for (Attribute attribute : selectedAncestryBoosts) {
             if (attribute == null || !uniqueBoosts.add(attribute)) {
                 throw new IllegalArgumentException("ancestry attribute boosts must be distinct");
             }
         }
+
         Attribute bibliographyFreeBonus = bibliography.attributeFreeBuffer();
 
         for (Attribute attribute : bibliographyBonus)
             applyBonusSum(attributesModifieds, attribute, true);
-
 
         for(Attribute attribute: ancestryBonus)
             applyBonusSum(attributesModifieds, attribute, true);

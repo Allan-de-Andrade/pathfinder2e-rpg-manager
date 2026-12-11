@@ -37,7 +37,7 @@ public class ClassMapper {
                 ? Collections.emptyList()
                 : characterClass.talents().stream().map(talentMapper::toEntity).collect(Collectors.toCollection(ArrayList::new)));
         entity.setHealthPoints(characterClass.healthPoints());
-        entity.setPrimaryAttribute(characterClass.primaryAttribute());
+        entity.setPrimaryAttribute(characterClass.allowedPrimaryAttributes().stream().findFirst().orElse(null));
         entity.setPrimaryAttributeOptions(characterClass.primaryAttributeOptions() == null
                 ? Collections.emptyList()
                 : new ArrayList<>(characterClass.primaryAttributeOptions()));
@@ -62,7 +62,6 @@ public class ClassMapper {
                         : entity.getTalents().stream().map(talentMapper::toDomain).
                           collect(Collectors.toCollection(ArrayList::new)),
                 entity.getHealthPoints(),
-                entity.getPrimaryAttribute(),
                 entity.getPrimaryAttributeOptions() == null || entity.getPrimaryAttributeOptions().isEmpty()
                         ? entity.getPrimaryAttribute() == null ? List.of() : List.of(entity.getPrimaryAttribute())
                         : new ArrayList<>(entity.getPrimaryAttributeOptions()),
@@ -80,7 +79,7 @@ public class ClassMapper {
                 characterClass.description(),
                 talentMapper.domainsToResponses(characterClass.talents()),
                 characterClass.healthPoints(),
-                characterClass.primaryAttribute(),
+                characterClass.allowedPrimaryAttributes().stream().findFirst().orElse(null),
                 characterClass.allowedPrimaryAttributes(),
                 skillMapper.domainsToResponses(characterClass.fixedSkills()),
                 characterClass.skillsExtra()

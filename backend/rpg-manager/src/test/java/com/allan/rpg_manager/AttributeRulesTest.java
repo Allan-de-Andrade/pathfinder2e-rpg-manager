@@ -1,11 +1,9 @@
 package com.allan.rpg_manager;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.allan.rpg_manager.domains.characterDomain.Character;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
@@ -30,6 +28,7 @@ public class AttributeRulesTest {
     Ancestry ancestry;
     @Mock
     Bibliography bibliography;
+
     @BeforeEach
     void setup(){
         Map<Attribute, Integer> attributes =
@@ -41,7 +40,7 @@ public class AttributeRulesTest {
         attributes.put(Attribute.WISDOM, 10);
         attributes.put(Attribute.CHARISMA, 8);
 
-        character = new Character(5, attributes, ancestry, characterClass,bibliography);
+        character = new Character(UUID.randomUUID(),"","",5, attributes,Attribute.STRENGTH, ancestry, characterClass,bibliography);
     }
     @Test
     void testCalculateMaxHealthPoints() {
@@ -59,6 +58,7 @@ public class AttributeRulesTest {
         assertEquals(0, strengthModifier);
         assertEquals(-1,charismaModifier);
     }
+
     @Test
     void testCalculateAttributes(){
         List<Attribute> ancestryAttributes = List.of(Attribute.STRENGTH, Attribute.DEXTERITY);
@@ -67,16 +67,16 @@ public class AttributeRulesTest {
 
         when(ancestry.attributesBonus()).thenReturn(ancestryAttributes);
         when(ancestry.attributeDebuffer()).thenReturn(Optional.of(Attribute.CHARISMA));
-        when(characterClass.primaryAttribute()).thenReturn(Attribute.INTELLIGENCE);
         when(bibliography.attributeFreeBuffer()).thenReturn(bibliographyAttributeFreedom);
         when(bibliography.attributesFixedBuffer()).thenReturn(bibliographyAttributes);
 
         Map<Attribute,Integer>attributes = attributeRules.calculateAttributes(character);
-        assertEquals(14,attributes.get(Attribute.STRENGTH));
+        assertEquals(16,attributes.get(Attribute.STRENGTH));
         assertEquals(14,attributes.get(Attribute.DEXTERITY));
-        assertEquals(14,attributes.get(Attribute.INTELLIGENCE));
+        assertEquals(12,attributes.get(Attribute.INTELLIGENCE));
         assertEquals(6,attributes.get(Attribute.CHARISMA));
     }
+
     @Test
     void testCalculateBonus(){
         int high_bonus = attributeRules.calculateAttributeBonus(14,true);
@@ -85,5 +85,31 @@ public class AttributeRulesTest {
         assertEquals(2,high_bonus);
         assertEquals(1,small_bonus);
         assertEquals(-2,debuffer);
+    }
+
+    @Test
+    void calculateAttributesRejectsWrongNumberOfAncestryFreeBoosts() {
+        when(ancestry.attributeFreeBoosts()).thenReturn(2);
+
+        assertThrows(IllegalArgumentException.class, () -> attributeRules.calculateAttributes(
+                character.getAttributes(), ancestry, bibliography, Attribute.STRENGTH, List.of(Attribute.DEXTERITY)));
+    }
+
+    @Test
+    void calculateAttributesRejectsBoostsDuplicatedWithFixedAncestryBoosts() {
+        when(ancestry.attributeFreeBoosts()).thenReturn(1);
+        when(ancestry.attributesBonus()).thenReturn(List.of(Attribute.DEXTERITY));
+
+        assertThrows(IllegalArgumentException.class, () -> attributeRules.calculateAttributes(
+                character.getAttributes(), ancestry, bibliography, Attribute.STRENGTH, List.of(Attribute.DEXTERITY)));
+    }
+
+    @Test
+    void calculateAttributesRejectsRepeatedFreeBoosts() {
+        when(ancestry.attributeFreeBoosts()).thenReturn(2);
+
+        assertThrows(IllegalArgumentException.class, () -> attributeRules.calculateAttributes(
+                character.getAttributes(), ancestry, bibliography, Attribute.STRENGTH,
+                List.of(Attribute.WISDOM, Attribute.WISDOM)));
     }
 }

@@ -1,12 +1,14 @@
 package com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper;
 
 import com.allan.rpg_manager.application.dtos.character.CharacterResponse;
+import com.allan.rpg_manager.application.dtos.character.SkillResponse;
 import com.allan.rpg_manager.domains.characterDomain.Character;
 import com.allan.rpg_manager.domains.characterDomain.Money;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
 import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
+import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.CharacterEntity;
 import org.springframework.stereotype.Component;
 
@@ -22,14 +24,16 @@ public class CharacterMapper {
     private final SkillMapper skillMapper;
     private final AttributeRules attributeRules;
     private final ArmourRules armourRules;
+    private final SkillService skillService;
 
-    public CharacterMapper(AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper, ClassMapper classMapper, SkillMapper skillMapper, AttributeRules attributeRules, ArmourRules armourRules) {
+    public CharacterMapper(AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper, ClassMapper classMapper, SkillMapper skillMapper, AttributeRules attributeRules, ArmourRules armourRules, SkillService skillService) {
         this.ancestryMapper = ancestryMapper;
         this.bibliographyMapper = bibliographyMapper;
         this.classMapper = classMapper;
         this.skillMapper = skillMapper;
         this.attributeRules = attributeRules;
         this.armourRules = armourRules;
+        this.skillService = skillService;
     }
 
     public CharacterEntity toEntity(Character character){
@@ -47,9 +51,9 @@ public class CharacterMapper {
         entity.setAttributes(character.getAttributes());
 
         entity.setClassEntity(classMapper.toEntity(character.getCharacterClass()));
-        entity.setPrimaryAttribute(character.getPrimaryAttribute() == null
-                ? character.getCharacterClass().primaryAttribute()
-                : character.getPrimaryAttribute());
+        entity.setPrimaryAttribute(character.getKeyAttribute() == null
+                ? character.getCharacterClass().allowedPrimaryAttributes().stream().findFirst().orElse(null)
+                : character.getKeyAttribute());
         entity.setAncestry(ancestryMapper.toEntity(character.getAncestry()));
         entity.setBibliography(bibliographyMapper.toEntity(character.getBibliography()));
 
@@ -82,8 +86,8 @@ public class CharacterMapper {
         domain.setAncestry(ancestryMapper.toDomain(entity.getAncestry()));
         domain.setBibliography(bibliographyMapper.toDomain(entity.getBibliography()));
         domain.setCharacterClass(classMapper.toDomain(entity.getClassEntity()));
-        domain.setPrimaryAttribute(entity.getPrimaryAttribute() == null
-                ? domain.getCharacterClass().primaryAttribute()
+        domain.setKeyAttribute(entity.getPrimaryAttribute() == null
+                ? domain.getCharacterClass().allowedPrimaryAttributes().stream().findFirst().orElse(null)
                 : entity.getPrimaryAttribute());
 
         domain.setTalents(Collections.emptyList());
@@ -136,29 +140,20 @@ public class CharacterMapper {
 
         response.setClassName(domain.getCharacterClass().name());
         response.setClassId(domain.getCharacterClass().id());
-        response.setPrimaryAttribute(domain.getPrimaryAttribute() == null
-                ? domain.getCharacterClass().primaryAttribute()
-                : domain.getPrimaryAttribute());
+        response.setPrimaryAttribute(domain.getKeyAttribute() == null
+                ? domain.getCharacterClass().allowedPrimaryAttributes().stream().findFirst().orElse(null)
+                : domain.getKeyAttribute());
 
         response.setBibliographyName(domain.getBibliography().name());
         response.setBibliographyId(domain.getBibliography().id());
 
         response.setTalents(Collections.emptyList());
-        response.setSkills(domain.getSkills().entrySet().stream().collect(java.util.stream.Collectors.toMap(
-                Map.Entry::getKey,
-                entry -> {
-                    var skill = entry.getValue();
-                    Attribute baseAttribute = skill.getType().getAttribute();
-                    int attributeModifier = modifiers.getOrDefault(baseAttribute, 0);
-                    return new com.allan.rpg_manager.application.dtos.character.SkillResponse(
-                            skill.getType(), skill.getProficiency(), baseAttribute,
-                            attributeModifier, skill.calculateValue(attributeModifier, domain.getLevel())
-                    );
-                },
-                (first, ignored) -> first,
-                () -> new EnumMap<>(SkillType.class)
-        )));
-        response.setExtraSkillsAvailable(attributeRules.calculateExtraSkillsAvailable(
+        Map<SkillType, SkillResponse> skillResponses = new EnumMap<>(SkillType.class);
+        skillService.calculateCharacterSkills(domain).forEach((type, value) -> skillResponses.put(type,
+                new SkillResponse(value.type(), value.proficiency(), value.baseAttribute(),
+                        value.attributeModifier(), value.value())));
+        response.setSkills(skillResponses);
+        response.setExtraSkillsAvailable(skillService.calculateExtraSkillsAvailable(
                 domain.getCharacterClass(), domain.getAttributes()
         ));
         return response;

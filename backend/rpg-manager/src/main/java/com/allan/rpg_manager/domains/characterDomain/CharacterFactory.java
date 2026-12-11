@@ -3,6 +3,7 @@ package com.allan.rpg_manager.domains.characterDomain;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
+import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
@@ -16,9 +17,11 @@ import java.util.UUID;
 public class CharacterFactory {
 
     private final AttributeRules attributeRules;
+    private final SkillService skillService;
 
-    public CharacterFactory(AttributeRules attributeRules) {
+    public CharacterFactory(AttributeRules attributeRules, SkillService skillService) {
         this.attributeRules = attributeRules;
+        this.skillService = skillService;
     }
 
     public Character create(
@@ -51,7 +54,10 @@ public class CharacterFactory {
                 bibliography
         );
 
-        character.completeCreation(attributeRules,skillTypes,ancestryFreeBoosts);
+        character.setSkills(skillService.createDefaultSkills());
+        skillService.applyProficiencies(character.getSkills(), characterClass.fixedSkills());
+        skillService.applyProficiencies(character.getSkills(), bibliography.skills());
+        character.completeCreation(attributeRules, skillService, skillTypes, ancestryFreeBoosts);
         return character;
     }
 

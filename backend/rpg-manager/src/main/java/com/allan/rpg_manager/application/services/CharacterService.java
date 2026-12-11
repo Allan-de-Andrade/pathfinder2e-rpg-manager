@@ -13,6 +13,7 @@ import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
 import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
+import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
@@ -33,14 +34,16 @@ public class CharacterService implements CharacterUseCase {
     private final AncestryRepository ancestryRepository;
     private final BibliographyRepository bibliographyRepository;
     private final ArmourRules armourRules;
+    private final SkillService skillService;
 
-    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository, ArmourRules armourRules) {
+    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository, ArmourRules armourRules, SkillService skillService) {
         this.characterFactory = characterFactory;
         this.characterRepository = characterRepository;
         this.classRepository = classRepository;
         this.ancestryRepository = ancestryRepository;
         this.bibliographyRepository = bibliographyRepository;
         this.armourRules = armourRules;
+        this.skillService = skillService;
     }
 
     @Override
@@ -130,7 +133,7 @@ public class CharacterService implements CharacterUseCase {
                     request.ancestryFreeBoosts()
         );
         return new CharacterCreationPreviewResponse(
-                attributeRules.calculateExtraSkillsAvailable(characterClass, finalAttributes)
+                skillService.calculateExtraSkillsAvailable(characterClass, finalAttributes)
         );
     }
 
@@ -150,8 +153,8 @@ public class CharacterService implements CharacterUseCase {
                 (first, ignored) -> first,
                 () -> new EnumMap<>(SkillType.class)
         )));
-        character.applySkills(character.getCharacterClass().fixedSkills());
-        character.applySkills(character.getBibliography().skills());
+        skillService.applyProficiencies(character.getSkills(), character.getCharacterClass().fixedSkills());
+        skillService.applyProficiencies(character.getSkills(), character.getBibliography().skills());
 
         int recalculatedMaxHealth = attributeRules.calculateMaxHealthPoints(character);
         character.setMaxHealth(recalculatedMaxHealth);
