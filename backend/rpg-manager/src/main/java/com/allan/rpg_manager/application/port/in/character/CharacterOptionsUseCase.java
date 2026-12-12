@@ -4,6 +4,7 @@ import com.allan.rpg_manager.domains.characterDomain.Talent;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.Armour;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -16,6 +17,8 @@ public interface CharacterOptionsUseCase {
     Bibliography findBibiliographyById(Long id);
     List<Ancestry> findAncestries();
     Ancestry findAncestryById(Long id);
+    List<Armour> findArmours();
+    Armour findArmourById(Long id);
     Page<Talent> findTalents(Pageable pageable);
     Page<Talent> findTalentsByClass(Long classId,Pageable pageable);
     Page<Talent> findTalentsByBibliography(Long bibliographyId,Pageable pageable);

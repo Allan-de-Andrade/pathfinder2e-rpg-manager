@@ -1,6 +1,7 @@
 package com.allan.rpg_manager.infrastructure.adapter.outbound.persistence;
 
 import com.allan.rpg_manager.domains.characterDomain.enums.*;
+import com.allan.rpg_manager.domains.characterDomain.Money;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.*;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.jpa.*;
 import org.springframework.boot.CommandLineRunner;
@@ -17,7 +18,8 @@ public class CharacterOptionsSeed {
     CommandLineRunner seedCharacterOptions(TalentRepositoryJPA talents,
                                             CharacterClassRepositoryJPA classes,
                                             BibliographyRepositoryJPA bibliographies,
-                                            AncestryRepositoryJPA ancestries) {
+                                            AncestryRepositoryJPA ancestries,
+                                            ArmourCatalogRepositoryJPA armours) {
         return args -> {
             if (talents.count() == 0) {
                 talents.saveAll(List.of(
@@ -50,6 +52,19 @@ public class CharacterOptionsSeed {
                         ancestry("Orc", AncestrySize.MEDIUM, 25, 10, List.of(Language.TADALANO, Language.ORC), List.of(Language.ANÃO, Language.ELFICO, Language.GNOMO, Language.HALFLING), List.of(), 2, null)
                 ));
             }
+            if (armours.count() == 0) {
+                armours.saveAll(List.of(
+                        armour("Padded Armor", ArmourCategory.LIGHT, 1, 3, 10, 0, 1, 2, Money.MoneyCategory.SILVER),
+                        armour("Leather Armor", ArmourCategory.LIGHT, 1, 4, 10, 0, 1, 2, Money.MoneyCategory.GOLD),
+                        armour("Studded Leather", ArmourCategory.LIGHT, 2, 3, 12, 0, 1, 3, Money.MoneyCategory.GOLD),
+                        armour("Chain Shirt", ArmourCategory.LIGHT, 2, 3, 12, 0, 1, 5, Money.MoneyCategory.GOLD),
+                        armour("Hide Armor", ArmourCategory.MEDIUM, 3, 2, 14, -5, 2, 2, Money.MoneyCategory.GOLD),
+                        armour("Chain Mail", ArmourCategory.MEDIUM, 4, 1, 14, -5, 2, 6, Money.MoneyCategory.GOLD),
+                        armour("Breastplate", ArmourCategory.MEDIUM, 4, 1, 14, 0, 2, 8, Money.MoneyCategory.GOLD),
+                        armour("Half Plate", ArmourCategory.HEAVY, 5, 1, 16, -10, 3, 18, Money.MoneyCategory.GOLD),
+                        armour("Full Plate", ArmourCategory.HEAVY, 6, 0, 18, -10, 4, 30, Money.MoneyCategory.GOLD)
+                ));
+            }
             translateLegacyCatalog(talents, classes, bibliographies, ancestries);
             syncFlexibleBoostExamples(ancestries);
         };
@@ -57,6 +72,16 @@ public class CharacterOptionsSeed {
 
     private static TalentEntity talent(String name, String description, int level) {
         TalentEntity e = new TalentEntity(); e.setName(name); e.setDescription(description); e.setLevelRequired(level); return e;
+    }
+
+    private static ArmourCatalogEntity armour(String name, ArmourCategory category, int bonus, int maxDex,
+                                               int strength, int speedPenalty, int bulk, int price,
+                                               Money.MoneyCategory denomination) {
+        ArmourCatalogEntity entity = new ArmourCatalogEntity();
+        entity.setName(name); entity.setCategory(category); entity.setBonusCA(bonus);
+        entity.setMaxDexBonus(maxDex); entity.setStrengthNeeded(strength); entity.setSpeedDebuffer(speedPenalty);
+        entity.setBulk(bulk); entity.setPrice(price); entity.setDenomination(denomination);
+        return entity;
     }
 
     private static void translateLegacyCatalog(TalentRepositoryJPA talents,

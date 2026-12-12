@@ -1,6 +1,10 @@
 package com.allan.rpg_manager;
 
+import com.allan.rpg_manager.application.port.out.character.ArmourRepository;
+import com.allan.rpg_manager.application.port.out.character.CharacterRepository;
+import com.allan.rpg_manager.application.services.CharacterService;
 import com.allan.rpg_manager.domains.characterDomain.Character;
+import com.allan.rpg_manager.domains.characterDomain.CharacterFactory;
 import com.allan.rpg_manager.domains.characterDomain.Money;
 import com.allan.rpg_manager.domains.characterDomain.enums.ArmourCategory;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
@@ -9,21 +13,43 @@ import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Armour;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.InventoryItem;
+import com.allan.rpg_manager.application.port.out.character.CharacterClassRepository;
+import com.allan.rpg_manager.application.port.out.character.AncestryRepository;
+import com.allan.rpg_manager.application.port.out.character.BibliographyRepository;
+import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class ArmourRulesTest {
-    private final ArmourRules armourRules = new ArmourRules();
+    private ArmourRepository armourRepository;
+    private ArmourRules armourRules;
+
+    @BeforeEach
+    void setUp() {
+        armourRepository = mock(ArmourRepository.class);
+        armourRules = new ArmourRules(armourRepository);
+        when(armourRepository.findAll()).thenReturn(List.of(
+                catalogArmour(1L, "Padded Armor", ArmourCategory.LIGHT, 1, 3, 10, 0, 1, 2, Money.MoneyCategory.SILVER),
+                catalogArmour(2L, "Leather Armor", ArmourCategory.LIGHT, 1, 4, 10, 0, 1, 2, Money.MoneyCategory.GOLD),
+                catalogArmour(3L, "Studded Leather", ArmourCategory.LIGHT, 2, 3, 12, 0, 1, 3, Money.MoneyCategory.GOLD),
+                catalogArmour(4L, "Chain Shirt", ArmourCategory.LIGHT, 2, 3, 12, 0, 1, 5, Money.MoneyCategory.GOLD),
+                catalogArmour(5L, "Hide Armor", ArmourCategory.MEDIUM, 3, 2, 14, -5, 2, 2, Money.MoneyCategory.GOLD),
+                catalogArmour(6L, "Chain Mail", ArmourCategory.MEDIUM, 4, 1, 14, -5, 2, 6, Money.MoneyCategory.GOLD),
+                catalogArmour(7L, "Breastplate", ArmourCategory.MEDIUM, 4, 1, 14, 0, 2, 8, Money.MoneyCategory.GOLD),
+                catalogArmour(8L, "Half Plate", ArmourCategory.HEAVY, 5, 1, 16, -10, 3, 18, Money.MoneyCategory.GOLD),
+                catalogArmour(9L, "Full Plate", ArmourCategory.HEAVY, 6, 0, 18, -10, 4, 30, Money.MoneyCategory.GOLD)
+        ));
+    }
 
     @Test
     void unarmouredDefenceUsesDexterityProficiencyAndSituationalModifiers() {
@@ -65,94 +91,114 @@ class ArmourRulesTest {
     }
 
     @Test
-    void armourOffersExposePurchaseRestrictions() {
+    void databaseArmourCatalogueProvidesEntriesAndPurchasesEnforceStrengthAndFunds() {
         Character character = characterWithDexterity(10, 1, Map.of());
         character.getAttributes().put(Attribute.STRENGTH, 10);
         character.setMoney(new Money(0, Money.MoneyCategory.COPPER));
 
-        List<ArmourRules.ArmourOfferAvailability> offers = armourRules.availableArmour(character);
-        ArmourRules.ArmourOfferAvailability fullPlate = offers.stream()
-                .filter(offer -> offer.id().equals("full-plate"))
-                .findFirst().orElseThrow();
+        List<Armour> catalogue = armourRepository.findAll();
+        Armour fullPlate = catalogue.stream().filter(item -> item.getCatalogId().equals(9L)).findFirst().orElseThrow();
+        assertEquals(9, catalogue.size());
+        assertEquals("Full Plate", fullPlate.getName());
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> armourRules.buyArmour(character, fullPlate)).getMessage().contains("Strength 18"));
 
-        assertEquals(9, offers.size());
-        assertFalse(fullPlate.canPurchase());
-        assertNotNull(fullPlate.purchaseRestriction());
-        assertTrue(fullPlate.purchaseRestriction().contains("Strength 18"));
-        assertEquals(9, armourRules.availableArmour().size());
+        Character brokeCharacter = characterWithDexterity(10, 1, Map.of());
+        brokeCharacter.setMoney(new Money(0, Money.MoneyCategory.COPPER));
+        assertTrue(assertThrows(IllegalArgumentException.class,
+                () -> armourRules.buyArmour(brokeCharacter, fullPlate)).getMessage().contains("Not enough money"));
     }
 
     @Test
-    void buyingArmourAddsItToInventoryAndDeductsItsPrice() {
+    void buyingArmourAddsItToUnifiedInventoryAndDeductsItsPrice() {
         Character character = characterWithDexterity(12, 1, Map.of());
         character.getAttributes().put(Attribute.STRENGTH, 10);
 
-        armourRules.buyArmour(character, "padded");
+        armourRules.buyArmour(character, paddedArmour());
 
-        assertEquals(1, character.getArmourInventory().size());
-        assertEquals("Padded Armor", character.getArmourInventory().get(0).getName());
-        assertEquals(1, character.getArmourInventory().get(0).getVolum());
+        assertEquals(1, character.getInventory().size());
+        assertInstanceOf(Armour.class, character.getInventory().get(0));
+        assertEquals("Padded Armor", character.getInventory().get(0).getName());
+        assertEquals(1, character.getInventory().get(0).getVolum());
+        assertNotNull(character.getInventory().get(0).getId());
         assertEquals(1480, character.getMoney().toCopperPieces());
         assertEquals(Money.MoneyCategory.COPPER, character.getMoney().getCategory());
     }
 
     @Test
-    void buyingArmourRejectsUnknownOffersLowStrengthInsufficientBulkAndFunds() {
+    void buyingArmourRejectsUnknownArmourLowStrengthInsufficientBulkAndFunds() {
         Character character = characterWithDexterity(10, 1, Map.of());
         character.getAttributes().put(Attribute.STRENGTH, 10);
 
-        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, "unknown"));
-        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, "full-plate"));
+        Armour fullPlate = catalogArmour(9L, "Full Plate", ArmourCategory.HEAVY, 6, 0, 18,
+                -10, 4, 30, Money.MoneyCategory.GOLD);
+        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, fullPlate));
 
-        character.setItemsInventory(List.of(new InventoryItem("Heavy crate", 10)));
-        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, "padded"));
+        character.setInventory(List.of(new InventoryItem("Heavy crate", 10)));
+        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, paddedArmour()));
 
-        character.setItemsInventory(List.of());
+        character.setInventory(List.of());
         character.setMoney(new Money(0, Money.MoneyCategory.COPPER));
-        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, "padded"));
+        assertThrows(IllegalArgumentException.class, () -> armourRules.buyArmour(character, paddedArmour()));
     }
 
     @Test
     void equipUnequipAndRemoveArmourKeepEquippedStateConsistent() {
         Character character = characterWithDexterity(12, 1, Map.of());
         character.getAttributes().put(Attribute.STRENGTH, 10);
-        armourRules.buyArmour(character, "padded");
-        Armour bought = character.getArmourInventory().get(0);
+        armourRules.buyArmour(character, paddedArmour());
+        Armour bought = (Armour) character.getInventory().get(0);
 
-        armourRules.equipArmour(character, 0);
-        assertEquals(bought, character.getArmourEquiped());
+        armourRules.equipArmour(character, bought.getId());
+        assertSame(bought, character.getArmourEquiped());
+        assertTrue(bought.isEquipped());
 
         armourRules.unequipArmour(character);
         assertNull(character.getArmourEquiped());
+        assertFalse(bought.isEquipped());
 
-        armourRules.equipArmour(character, 0);
-        armourRules.removeArmour(character, 0);
-        assertTrue(character.getArmourInventory().isEmpty());
+        armourRules.equipArmour(character, bought.getId());
+        character.removeInventoryItem(bought.getId());
+        assertTrue(character.getInventory().isEmpty());
         assertNull(character.getArmourEquiped());
     }
 
     @Test
-    void equipmentOperationsRejectInvalidInventoryIndexes() {
+    void equipmentOperationsRejectUnknownInventoryIds() {
         Character character = characterWithDexterity(12, 1, Map.of());
+        UUID missingInventoryItemId = UUID.randomUUID();
 
-        assertThrows(IllegalArgumentException.class, () -> armourRules.equipArmour(character, -1));
-        assertThrows(IllegalArgumentException.class, () -> armourRules.removeArmour(character, 0));
+        assertThrows(IllegalArgumentException.class, () -> armourRules.equipArmour(character, missingInventoryItemId));
+        assertThrows(IllegalArgumentException.class, () -> character.removeInventoryItem(missingInventoryItemId));
     }
 
     @Test
-    void synchronizingArmourIdsLinksEquivalentEquippedAndInventoryItems() {
+    void buyingArmourRejectsAnUnknownCatalogueIdAtTheApplicationBoundary() {
+        UUID ownerId = UUID.randomUUID();
         Character character = characterWithDexterity(12, 1, Map.of());
-        Armour inInventory = armour(ArmourCategory.LIGHT, 1, 3, 10, 1);
-        Armour equippedCopy = armour(ArmourCategory.LIGHT, 1, 3, 10, 1);
-        inInventory.setId(null);
-        equippedCopy.setId(null);
-        character.setArmourInventory(List.of(inInventory));
-        character.setArmourEquiped(equippedCopy);
+        character.setOwnerID(ownerId);
+        CharacterRepository characterRepository = mock(CharacterRepository.class);
+        when(characterRepository.findById(1L)).thenReturn(Optional.of(character));
+        CharacterService service = new CharacterService(
+                mock(CharacterFactory.class), characterRepository, mock(CharacterClassRepository.class),
+                mock(AncestryRepository.class), mock(BibliographyRepository.class), armourRepository,
+                armourRules, mock(SkillService.class));
+
+        assertThrows(IllegalArgumentException.class, () -> service.buyArmour(1L, 99L, ownerId));
+    }
+
+    @Test
+    void synchronizingArmourIdsKeepsEquippedArmourLinkedToItsInventoryItem() {
+        Character character = characterWithDexterity(12, 1, Map.of());
+        Armour armour = armour(ArmourCategory.LIGHT, 1, 3, 10, 1);
+        armour.setId(null);
+        character.setInventory(List.of(armour));
+        character.setArmourEquiped(armour);
 
         armourRules.synchronizeArmourIdentities(character);
 
-        assertNotNull(inInventory.getId());
-        assertEquals(inInventory.getId(), equippedCopy.getId());
+        assertNotNull(armour.getId());
+        assertSame(armour, character.getArmourEquiped());
     }
 
     @Test
@@ -172,7 +218,7 @@ class ArmourRulesTest {
         Character character = characterWithDexterity(12, 1, Map.of());
         character.setAttributes(Map.of(Attribute.DEXTERITY, 12));
 
-        assertThrows(IllegalStateException.class, () -> armourRules.buyArmour(character, "padded"));
+        assertThrows(IllegalStateException.class, () -> armourRules.buyArmour(character, paddedArmour()));
     }
 
     private Character characterWithDexterity(int dexterity, int level,
@@ -202,6 +248,23 @@ class ArmourRulesTest {
         armour.setMaxDexBonus(maxDexBonus);
         armour.setStrenghtNeeded(strengthRequired);
         armour.setVolum(bulk);
+        armour.setBulk(bulk);
         return armour;
+    }
+
+    private Armour catalogArmour(Long id, String name, ArmourCategory category, int bonus, int maxDexBonus,
+                                 int strengthRequired, int speedPenalty, int bulk, int price,
+                                 Money.MoneyCategory denomination) {
+        Armour armour = armour(category, bonus, maxDexBonus, strengthRequired, bulk);
+        armour.setCatalogId(id);
+        armour.setName(name);
+        armour.setSpeedDebuffer(speedPenalty);
+        armour.setPriceGold(new Money(price, denomination));
+        return armour;
+    }
+
+    private Armour paddedArmour() {
+        return catalogArmour(1L, "Padded Armor", ArmourCategory.LIGHT, 1, 3, 10,
+                0, 1, 2, Money.MoneyCategory.SILVER);
     }
 }

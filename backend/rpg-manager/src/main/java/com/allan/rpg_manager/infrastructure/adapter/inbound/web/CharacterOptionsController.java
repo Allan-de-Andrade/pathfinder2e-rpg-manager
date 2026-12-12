@@ -1,12 +1,14 @@
 package com.allan.rpg_manager.infrastructure.adapter.inbound.web;
 
 import com.allan.rpg_manager.application.dtos.character.AncestryResponse;
+import com.allan.rpg_manager.application.dtos.character.ArmourResponse;
 import com.allan.rpg_manager.application.dtos.character.BibliographyResponse;
 import com.allan.rpg_manager.application.dtos.character.ClassResponse;
 import com.allan.rpg_manager.application.dtos.character.TalentResponse;
 import com.allan.rpg_manager.application.port.in.character.CharacterOptionsUseCase;
 import com.allan.rpg_manager.domains.characterDomain.Talent;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.AncestryMapper;
+import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.ArmourMapper;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.BibliographyMapper;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.ClassMapper;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.persistence.mapper.TalentMapper;
@@ -27,12 +29,14 @@ public class CharacterOptionsController {
     private final ClassMapper classMapper;
     private final AncestryMapper ancestryMapper;
     private final BibliographyMapper bibliographyMapper;
-    public CharacterOptionsController(CharacterOptionsUseCase optionsUseCase, TalentMapper talentMapper, ClassMapper classMapper, AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper) {
+    private final ArmourMapper armourMapper;
+    public CharacterOptionsController(CharacterOptionsUseCase optionsUseCase, TalentMapper talentMapper, ClassMapper classMapper, AncestryMapper ancestryMapper, BibliographyMapper bibliographyMapper, ArmourMapper armourMapper) {
         this.optionsUseCase = optionsUseCase;
         this.talentMapper = talentMapper;
         this.classMapper = classMapper;
         this.ancestryMapper = ancestryMapper;
         this.bibliographyMapper = bibliographyMapper;
+        this.armourMapper = armourMapper;
     }
 
     @GetMapping("/classes")
@@ -72,6 +76,16 @@ public class CharacterOptionsController {
     public ResponseEntity<AncestryResponse> getAncestryById(@PathVariable Long id) {
         AncestryResponse response = ancestryMapper.toResponse(optionsUseCase.findAncestryById(id));
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/armours")
+    public ResponseEntity<List<ArmourResponse>> getAllArmours() {
+        return ResponseEntity.ok(optionsUseCase.findArmours().stream().map(armourMapper::toResponse).toList());
+    }
+
+    @GetMapping("/armours/{id}")
+    public ResponseEntity<ArmourResponse> getArmourById(@PathVariable Long id) {
+        return ResponseEntity.ok(armourMapper.toResponse(optionsUseCase.findArmourById(id)));
     }
 
     @GetMapping("/talents")

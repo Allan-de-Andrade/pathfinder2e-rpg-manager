@@ -4,12 +4,15 @@ import com.allan.rpg_manager.application.dtos.character.CharacterResponse;
 import com.allan.rpg_manager.application.dtos.character.SkillResponse;
 import com.allan.rpg_manager.domains.characterDomain.Character;
 import com.allan.rpg_manager.domains.characterDomain.Money;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.Armour;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.InventoryItem;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
 import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.CharacterEntity;
+import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.CharacterInventoryItemEntity;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -59,11 +62,11 @@ public class CharacterMapper {
 
         entity.setTalents(Collections.emptyList());
         entity.setSkills(skillMapper.toEntitySkills(character.getSkills()));
-        entity.setArmourEquiped(character.getArmourEquiped());
-        entity.setArmourInventory(character.getArmourInventory());
+        armourRules.synchronizeArmourIdentities(character);
+        entity.setInventoryItems(character.getInventory().stream().map(item -> toInventoryEntity(item, entity))
+                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new)));
         entity.setMoneyValue(character.getMoney().getValue());
         entity.setMoneyCategory(character.getMoney().getCategory());
-        entity.setItemsInventory(character.getItemsInventory());
         return entity;
     }
 
@@ -92,15 +95,72 @@ public class CharacterMapper {
 
         domain.setTalents(Collections.emptyList());
         domain.setSkills(skillMapper.toDomainSkills(entity.getSkills()));
-        domain.setArmourEquiped(entity.getArmourEquiped());
-        domain.setArmourInventory(entity.getArmourInventory() == null ? new java.util.ArrayList<>() : entity.getArmourInventory());
+        java.util.List<InventoryItem> inventory = entity.getInventoryItems() == null ? new java.util.ArrayList<>()
+                : entity.getInventoryItems().stream().map(this::toInventoryDomain)
+                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        domain.setInventory(inventory);
+        domain.setArmourEquiped(inventory.stream().filter(Armour.class::isInstance).map(Armour.class::cast)
+                .filter(InventoryItem::isEquipped).findFirst().orElse(null));
         armourRules.synchronizeArmourIdentities(domain);
-        domain.setItemsInventory(entity.getItemsInventory() == null ? new java.util.ArrayList<>() : entity.getItemsInventory());
         if (entity.getMoneyCategory() != null && entity.getMoneyValue() != null) {
             domain.setMoney(new Money(entity.getMoneyValue(), entity.getMoneyCategory()));
         }
         domain.setOwnerID(entity.getOwner().getId());
         return domain;
+    }
+
+    private CharacterInventoryItemEntity toInventoryEntity(InventoryItem item, CharacterEntity character) {
+        CharacterInventoryItemEntity entity = new CharacterInventoryItemEntity();
+        entity.setId(item.getId());
+        entity.setCharacter(character);
+        entity.setName(item.getName());
+        entity.setBulk(item.getBulk());
+        entity.setDescription(item.getDescription());
+        entity.setQuantity(item.getQuantity());
+        entity.setVolum(item.getVolum());
+        entity.setEquipped(item.isEquipped());
+        if (item instanceof Armour armour) {
+            entity.setArmour(true);
+            entity.setArmourCatalogId(armour.getCatalogId());
+            entity.setCategory(armour.getCategory());
+            entity.setBonusCA(armour.getBonusCA());
+            entity.setMaxDexBonus(armour.getMaxDexBonus());
+            entity.setStrengthNeeded(armour.getStrenghtNeeded());
+            entity.setSpeedDebuffer(armour.getSpeedDebuffer());
+            entity.setTestDebuffer(armour.getTestDebuffer());
+            entity.setTrait(armour.getTrait());
+            entity.setArmourGroup(armour.getGroup());
+            if (armour.getPriceGold() != null) {
+                entity.setPriceValue(armour.getPriceGold().getValue());
+                entity.setPriceCategory(armour.getPriceGold().getCategory());
+            }
+        }
+        return entity;
+    }
+
+    private InventoryItem toInventoryDomain(CharacterInventoryItemEntity entity) {
+        InventoryItem item = entity.isArmour() ? new Armour() : new InventoryItem();
+        item.setId(entity.getId());
+        item.setName(entity.getName());
+        item.setBulk(entity.getBulk());
+        item.setDescription(entity.getDescription());
+        item.setQuantity(entity.getQuantity());
+        item.setVolum(entity.getVolum());
+        item.setEquipped(entity.isEquipped());
+        if (item instanceof Armour armour) {
+            armour.setCatalogId(entity.getArmourCatalogId());
+            armour.setCategory(entity.getCategory());
+            armour.setBonusCA(entity.getBonusCA());
+            armour.setMaxDexBonus(entity.getMaxDexBonus());
+            armour.setStrenghtNeeded(entity.getStrengthNeeded());
+            armour.setSpeedDebuffer(entity.getSpeedDebuffer());
+            armour.setTestDebuffer(entity.getTestDebuffer());
+            armour.setTrait(entity.getTrait());
+            armour.setGroup(entity.getArmourGroup());
+            if (entity.getPriceCategory() != null)
+            armour.setPriceGold(new Money(entity.getPriceValue(), entity.getPriceCategory()));
+        }
+        return item;
     }
     public CharacterResponse domainToResponse(Character domain){
         armourRules.synchronizeArmourIdentities(domain);
@@ -128,12 +188,11 @@ public class CharacterMapper {
         response.setGoldBalance(java.math.BigDecimal.valueOf(copperPieces, 2).stripTrailingZeros());
         response.setSilverBalance(java.math.BigDecimal.valueOf(copperPieces, 1).stripTrailingZeros());
         response.setCopperBalance(java.math.BigDecimal.valueOf(copperPieces));
-        response.setArmourInventory(domain.getArmourInventory());
+        response.setInventory(domain.getInventory());
         response.setArmourEquiped(domain.getArmourEquiped());
         response.setCarriedBulk(domain.carriedBulk());
         response.setBulkCapacity(domain.bulkCapacity());
         response.setEncumbered(domain.encumbered());
-        response.setItemsInventory(domain.getItemsInventory());
 
         response.setAncestryName(domain.getAncestry().name());
         response.setAncestryId(domain.getAncestry().id());

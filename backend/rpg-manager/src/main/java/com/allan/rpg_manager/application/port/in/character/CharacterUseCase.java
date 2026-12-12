@@ -22,10 +22,9 @@ public interface CharacterUseCase {
     CharacterCreationPreviewResponse previewCreation(CharacterCreationPreviewRequest request);
     Character update(UpdateCharacterRequest request, Long c_id, UUID userId) throws AccessDeniedException;
     void delete(Long idDelete,UUID userId) throws AccessDeniedException;
-    Character buyArmour(Long characterId, String armourId, UUID userId) throws AccessDeniedException;
-    Character equipArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException;
+    Character buyArmour(Long characterId, Long armourId, UUID userId) throws AccessDeniedException;
+    Character equipArmour(Long characterId, UUID inventoryItemId, UUID userId) throws AccessDeniedException;
     Character unequipArmour(Long characterId, UUID userId) throws AccessDeniedException;
-    Character removeArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException;
-    Character removeInventoryItem(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException;
+    Character removeInventoryItem(Long characterId, UUID inventoryItemId, UUID userId) throws AccessDeniedException;
     Character addInventoryItem(Long characterId, String name, double bulk, UUID userId) throws AccessDeniedException;
 }

@@ -38,23 +38,20 @@ export class CharacterService {
   create(requestBody:any):Observable<any>{
     return this.http.post(`${this.character_url}/save`, requestBody)
   }
-  armourCatalog(characterId: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.character_url}/${characterId}/armour/catalog`)
+  listArmours(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.search_options}/armours`)
   }
-  buyArmour(characterId: string, armourId: string): Observable<any> {
+  buyArmour(characterId: string, armourId: number): Observable<any> {
     return this.http.post(`${this.character_url}/${characterId}/armour/purchase`, { armourId })
   }
-  equipArmour(characterId: string, inventoryIndex: number): Observable<any> {
-    return this.http.post(`${this.character_url}/${characterId}/armour/equip`, { inventoryIndex })
+  equipArmour(characterId: string, inventoryItemId: string): Observable<any> {
+    return this.http.post(`${this.character_url}/${characterId}/armour/equip`, { inventoryItemId })
   }
   unequipArmour(characterId: string): Observable<any> {
     return this.http.post(`${this.character_url}/${characterId}/armour/unequip`, {})
   }
-  removeArmour(characterId: string, inventoryIndex: number): Observable<any> {
-    return this.http.post(`${this.character_url}/${characterId}/armour/remove`, { inventoryIndex })
-  }
-  removeInventoryItem(characterId: string, inventoryIndex: number): Observable<any> {
-    return this.http.post(`${this.character_url}/${characterId}/inventory/items/remove`, { inventoryIndex })
+  removeInventoryItem(characterId: string, inventoryItemId: string): Observable<any> {
+    return this.http.post(`${this.character_url}/${characterId}/inventory/items/remove`, { inventoryItemId })
   }
   addInventoryItem(characterId: string, item: { name: string; bulk: number }): Observable<any> {
     return this.http.post(`${this.character_url}/${characterId}/inventory/items`, item)

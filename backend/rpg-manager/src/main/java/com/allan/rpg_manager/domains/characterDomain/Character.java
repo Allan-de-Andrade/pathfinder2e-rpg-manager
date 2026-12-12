@@ -15,6 +15,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class Character {
+
     private Long id;
     private UUID ownerID;
     private String name;
@@ -24,8 +25,8 @@ public class Character {
     private int level;
     private Money money = new Money(150, Money.MoneyCategory.SILVER);
     private Armour armourEquiped;
-    private List<Armour> armourInventory = new ArrayList<>();
-    private List<InventoryItem> itemsInventory = new ArrayList<>();
+    private List<InventoryItem> inventory = new ArrayList<>();
+    private int buseHandeds;
     private CharacterClass characterClass;
     private Attribute keyAttribute;
     private Ancestry ancestry; // character ancestry
@@ -90,8 +91,7 @@ public class Character {
     }
 
     public double carriedBulk() {
-        return armourInventory.stream().mapToInt(Armour::getVolum).sum()
-                + itemsInventory.stream().mapToDouble(InventoryItem::getBulk).sum();
+        return inventory.stream().mapToDouble(item -> item instanceof Armour ? item.getVolum() : item.getBulk()).sum();
     }
 
     public boolean encumbered() {
@@ -106,13 +106,14 @@ public class Character {
             throw new IllegalArgumentException("Item name and a non-negative Bulk are required");
         if (carriedBulk() + item.getBulk() > bulkCapacity())
             throw new IllegalArgumentException("Carrying capacity exceeded");
-        itemsInventory.add(item);
+        inventory.add(item);
     }
 
-    public void removeInventoryItem(int inventoryIndex) {
-        if (itemsInventory == null || inventoryIndex < 0 || inventoryIndex >= itemsInventory.size())
-            throw new IllegalArgumentException("Item not found in inventory");
-        itemsInventory.remove(inventoryIndex);
+    public void removeInventoryItem(UUID inventoryItemId) {
+        InventoryItem item = inventory.stream().filter(candidate -> Objects.equals(candidate.getId(), inventoryItemId))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Item not found in inventory"));
+        inventory.remove(item);
+        if (armourEquiped != null && Objects.equals(armourEquiped.getId(), inventoryItemId)) armourEquiped = null;
     }
 
 }

@@ -40,8 +40,8 @@ export class CharacterView implements OnInit {
   characterData: any;
   saving = false;
   skillProficiencies: Record<string, string> = {};
-  armourOffers: any[] = [];
-  buyingArmourId = '';
+  armourCatalog: any[] = [];
+  buyingArmourId: number | null = null;
   itemName = '';
   itemBulk = 1;
 
@@ -129,22 +129,22 @@ export class CharacterView implements OnInit {
 
   private loadArmourCatalog(): void {
     if (!this.characterData) return;
-    this.service.armourCatalog(String(this.characterData.id)).subscribe({
-      next: offers => { this.armourOffers = offers; this.cdr.detectChanges(); },
-      error: error => console.error('Could not load armor purchase eligibility.', error),
+    this.service.listArmours().subscribe({
+      next: armours => { this.armourCatalog = armours; this.cdr.detectChanges(); },
+      error: error => console.error('Could not load armor catalog.', error),
     });
   }
 
   openArmourCatalog(dialog: HTMLDialogElement): void { dialog.showModal(); }
   closeArmourCatalog(dialog: HTMLDialogElement): void { dialog.close(); }
 
-  buyArmour(armourId: string): void {
+  buyArmour(armourId: number): void {
     if (!this.characterData || this.buyingArmourId) return;
     this.buyingArmourId = armourId;
     this.service.buyArmour(String(this.characterData.id), armourId).subscribe({
-      next: data => { this.characterData = data; this.buyingArmourId = ''; this.loadArmourCatalog(); this.snackBar.open('Armor purchased.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+      next: data => { this.characterData = data; this.buyingArmourId = null; this.snackBar.open('Armor purchased.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: error => {
-        this.buyingArmourId = '';
+        this.buyingArmourId = null;
         const message = typeof error?.error?.message === 'string' && error.error.message.trim()
           ? error.error.message
           : typeof error?.error === 'string' && error.error.trim()
@@ -156,9 +156,9 @@ export class CharacterView implements OnInit {
     });
   }
 
-  equipArmour(inventoryIndex: number): void {
+  equipArmour(inventoryItemId: string): void {
     if (!this.characterData) return;
-    this.service.equipArmour(String(this.characterData.id), inventoryIndex).subscribe({
+    this.service.equipArmour(String(this.characterData.id), inventoryItemId).subscribe({
       next: data => { this.characterData = data; this.snackBar.open('Armor equipped.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: () => this.snackBar.open('Could not equip this armor.', 'Close', { duration: 4000 }),
     });
@@ -169,31 +169,22 @@ export class CharacterView implements OnInit {
     return !!equipped && !!armour?.id && equipped.id === armour.id;
   }
 
-  toggleArmour(inventoryIndex: number): void {
-    const armour = this.characterData?.armourInventory?.[inventoryIndex];
-    if (!armour) return;
+  toggleArmour(armour: any): void {
+    if (!armour?.id) return;
     const characterId = String(this.characterData.id);
     const action = this.isArmourEquipped(armour)
       ? this.service.unequipArmour(characterId)
-      : this.service.equipArmour(characterId, inventoryIndex);
+      : this.service.equipArmour(characterId, armour.id);
     action.subscribe({
       next: data => { this.characterData = data; this.cdr.detectChanges(); },
       error: () => this.snackBar.open('Could not update equipped armor.', 'Close', { duration: 3500 }),
     });
   }
 
-  removeArmour(inventoryIndex: number): void {
+  removeInventoryItem(inventoryItemId: string): void {
     if (!this.characterData) return;
-    this.service.removeArmour(String(this.characterData.id), inventoryIndex).subscribe({
-      next: data => { this.characterData = data; this.loadArmourCatalog(); this.snackBar.open('Armor removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
-      error: () => this.snackBar.open('Could not remove armor.', 'Close', { duration: 3500 }),
-    });
-  }
-
-  removeInventoryItem(inventoryIndex: number): void {
-    if (!this.characterData) return;
-    this.service.removeInventoryItem(String(this.characterData.id), inventoryIndex).subscribe({
-      next: data => { this.characterData = data; this.loadArmourCatalog(); this.snackBar.open('Item removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
+    this.service.removeInventoryItem(String(this.characterData.id), inventoryItemId).subscribe({
+      next: data => { this.characterData = data; this.snackBar.open('Item removed.', 'Close', { duration: 3000 }); this.cdr.detectChanges(); },
       error: () => this.snackBar.open('Could not remove item.', 'Close', { duration: 3500 }),
     });
   }
@@ -209,7 +200,6 @@ export class CharacterView implements OnInit {
     this.service.addInventoryItem(String(this.characterData.id), { name: this.itemName.trim(), bulk: Number(this.itemBulk) }).subscribe({
       next: data => {
         this.characterData = data;
-        this.loadArmourCatalog();
         this.itemName = '';
         this.snackBar.open('Item added to inventory.', 'Close', { duration: 3000, panelClass: ['snackbar-success'] });
         this.cdr.detectChanges();

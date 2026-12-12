@@ -45,12 +45,11 @@ public class CharacterResponse {
     private BigDecimal copperBalance;
     private BigDecimal silverBalance;
     private BigDecimal goldBalance;
-    private List<Armour> armourInventory = new ArrayList<>();
     private Armour armourEquiped;
+    private List<InventoryItem> inventory = new ArrayList<>();
     private double carriedBulk;
     private int bulkCapacity;
     private boolean encumbered;
-    private List<InventoryItem> itemsInventory = new ArrayList<>();
 
     public record ArmorClassBreakdown(int base, int dexterity, int proficiency, int armor,
                                       int otherBonuses, int penalties, int total) {}

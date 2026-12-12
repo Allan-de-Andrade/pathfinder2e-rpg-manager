@@ -5,10 +5,12 @@ import com.allan.rpg_manager.application.port.out.character.AncestryRepository;
 import com.allan.rpg_manager.application.port.out.character.BibliographyRepository;
 import com.allan.rpg_manager.application.port.out.character.CharacterClassRepository;
 import com.allan.rpg_manager.application.port.out.character.TalentRepository;
+import com.allan.rpg_manager.application.port.out.character.ArmourRepository;
 import com.allan.rpg_manager.domains.characterDomain.Talent;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
 import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.Armour;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -23,17 +25,20 @@ public class CharacterOptionsService implements CharacterOptionsUseCase {
     private final CharacterClassRepository classRepository;
     private final BibliographyRepository bibliographyRepository;
     private final TalentRepository talentRepository;
+    private final ArmourRepository armourRepository;
 
     public CharacterOptionsService(
             AncestryRepository ancestryRepository,
             CharacterClassRepository classRepository,
             BibliographyRepository bibliographyRepository,
-            TalentRepository talentRepository
+            TalentRepository talentRepository,
+            ArmourRepository armourRepository
     ) {
         this.ancestryRepository = ancestryRepository;
         this.classRepository = classRepository;
         this.bibliographyRepository = bibliographyRepository;
         this.talentRepository = talentRepository;
+        this.armourRepository = armourRepository;
     }
 
     @Override
@@ -73,6 +78,14 @@ public class CharacterOptionsService implements CharacterOptionsUseCase {
         if (ancestry.isEmpty())
             throw new IllegalArgumentException("Can't find this Ancestry with this id!");
         return ancestry.get();
+    }
+
+    @Override
+    public List<Armour> findArmours() { return armourRepository.findAll(); }
+
+    @Override
+    public Armour findArmourById(Long id) {
+        return armourRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Armour not found"));
     }
     @Override
 

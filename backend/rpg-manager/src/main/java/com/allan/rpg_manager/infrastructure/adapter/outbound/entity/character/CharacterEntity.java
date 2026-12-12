@@ -3,9 +3,7 @@ package com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character;
 import com.allan.rpg_manager.domains.characterDomain.enums.Attribute;
 import com.allan.rpg_manager.domains.characterDomain.enums.Proficiency;
 import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Armour;
 import com.allan.rpg_manager.domains.characterDomain.Money;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.InventoryItem;
 import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -74,22 +72,14 @@ public class CharacterEntity {
     @Column(name = "proficiency")
     private Map<SkillType, Proficiency> skills;
 
-    @Embedded
-    private Armour armourEquiped;
-
-    @ElementCollection
-    @CollectionTable(name = "character_armour_inventory", joinColumns = @JoinColumn(name = "character_id"))
-    private List<Armour> armourInventory;
+    @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<CharacterInventoryItemEntity> inventoryItems;
 
     @Column(name="money_value")
     private Integer moneyValue;
 
     @Enumerated(EnumType.STRING)
     private Money.MoneyCategory moneyCategory;
-
-    @ElementCollection
-    @CollectionTable(name = "character_items_inventory", joinColumns = @JoinColumn(name = "character_id"))
-    private List<InventoryItem> itemsInventory;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

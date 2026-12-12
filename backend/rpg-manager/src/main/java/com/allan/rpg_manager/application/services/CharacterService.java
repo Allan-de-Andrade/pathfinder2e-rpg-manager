@@ -14,10 +14,8 @@ import com.allan.rpg_manager.domains.characterDomain.enums.SkillType;
 import com.allan.rpg_manager.domains.characterDomain.services.AttributeRules;
 import com.allan.rpg_manager.domains.characterDomain.services.ArmourRules;
 import com.allan.rpg_manager.domains.characterDomain.services.SkillService;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Ancestry;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.Bibliography;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.CharacterClass;
-import com.allan.rpg_manager.domains.characterDomain.valueObjects.InventoryItem;
+import com.allan.rpg_manager.domains.characterDomain.valueObjects.*;
+import com.allan.rpg_manager.infrastructure.adapter.outbound.entity.character.ArmourCatalogEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -33,15 +31,17 @@ public class CharacterService implements CharacterUseCase {
     private final CharacterClassRepository classRepository;
     private final AncestryRepository ancestryRepository;
     private final BibliographyRepository bibliographyRepository;
+    private final ArmourRepository armourRepository;
     private final ArmourRules armourRules;
     private final SkillService skillService;
 
-    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository, ArmourRules armourRules, SkillService skillService) {
+    public CharacterService(CharacterFactory characterFactory, CharacterRepository characterRepository, CharacterClassRepository classRepository, AncestryRepository ancestryRepository, BibliographyRepository bibliographyRepository, ArmourRepository armourRepository, ArmourRules armourRules, SkillService skillService) {
         this.characterFactory = characterFactory;
         this.characterRepository = characterRepository;
         this.classRepository = classRepository;
         this.ancestryRepository = ancestryRepository;
         this.bibliographyRepository = bibliographyRepository;
+        this.armourRepository = armourRepository;
         this.armourRules = armourRules;
         this.skillService = skillService;
     }
@@ -201,16 +201,21 @@ public class CharacterService implements CharacterUseCase {
     }
 
     @Override
-    public Character buyArmour(Long characterId, String armourId, UUID userId) throws AccessDeniedException {
+    public Character buyArmour(Long characterId, Long armourId, UUID userId) throws AccessDeniedException {
         Character character = findById(userId, characterId);
-        armourRules.buyArmour(character, armourId);
-        return characterRepository.update(character, characterId);
+        Optional<Armour> armour = armourRepository.findById(armourId);
+        if(armour.isEmpty())
+            throw new IllegalArgumentException("can't found armour with this id");
+        else {
+            armourRules.buyArmour(character, armour.get());
+            return characterRepository.update(character, characterId);
+        }
     }
 
     @Override
-    public Character equipArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
+    public Character equipArmour(Long characterId, UUID inventoryItemId, UUID userId) throws AccessDeniedException {
         Character character = findById(userId, characterId);
-        armourRules.equipArmour(character, inventoryIndex);
+        armourRules.equipArmour(character, inventoryItemId);
         return characterRepository.update(character, characterId);
     }
 
@@ -222,16 +227,9 @@ public class CharacterService implements CharacterUseCase {
     }
 
     @Override
-    public Character removeArmour(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
+    public Character removeInventoryItem(Long characterId, UUID inventoryItemId, UUID userId) throws AccessDeniedException {
         Character character = findById(userId, characterId);
-        armourRules.removeArmour(character, inventoryIndex);
-        return characterRepository.update(character, characterId);
-    }
-
-    @Override
-    public Character removeInventoryItem(Long characterId, int inventoryIndex, UUID userId) throws AccessDeniedException {
-        Character character = findById(userId, characterId);
-        character.removeInventoryItem(inventoryIndex);
+        character.removeInventoryItem(inventoryItemId);
         return characterRepository.update(character, characterId);
     }
 

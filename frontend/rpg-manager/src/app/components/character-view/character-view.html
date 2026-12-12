@@ -74,38 +74,34 @@
                 <dialog #armourDialog class="armour-dialog" aria-labelledby="armour-dialog-title">
                     <div class="dialog-heading"><div><p class="eyebrow">EQUIPMENT SHOP</p><h2 id="armour-dialog-title">Available Armor</h2></div><button matButton="outlined" type="button" (click)="closeArmourCatalog(armourDialog)">Close</button></div>
                     <p class="dialog-wallet">Equivalent value: {{ characterData.goldBalance }} gp - {{ characterData.silverBalance }} sp - {{ characterData.copperBalance }} cp</p>
-                    <ul class="offer-list">@for (offer of armourOffers; track offer.id) {
+                    <ul class="offer-list">@for (offer of armourCatalog; track offer.id) {
                         <li>
                           <div>
                             <strong>{{ offer.name }}</strong>
                             <span>{{ offer.category }} - AC +{{ offer.bonusCA }} - Bulk {{ offer.bulk }} - STR {{ offer.strengthRequired }}</span>
-                            @if (!offer.canPurchase && offer.purchaseRestriction) { <span class="offer-restriction">{{ offer.purchaseRestriction }}</span> }
                           </div>
                           <span class="offer-price">{{ offerPrices(offer) }}</span>
-                          <button matButton="filled" type="button" [disabled]="!offer.canPurchase || !!buyingArmourId" [title]="offer.purchaseRestriction ?? ''" (click)="buyArmour(offer.id)">{{ buyingArmourId === offer.id ? 'Buying...' : 'Buy' }}</button></li>
+                          <button matButton="filled" type="button" [disabled]="buyingArmourId !== null" (click)="buyArmour(offer.id)">{{ buyingArmourId === offer.id ? 'Buying...' : 'Buy' }}</button></li>
                     }</ul>
                 </dialog>
                 <div class="equipment-table-scroll">
                     <table class="equipment-table">
                         <thead><tr><th>Item</th><th>Type</th><th>Bulk</th><th>AC</th><th>Strength</th><th>Status</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
                         <tbody>
-                            @for (armour of characterData.armourInventory ?? []; track armour.id) {
-                                <tr><th scope="row">{{ armour.name }}</th><td>{{ armour.category }}</td><td>{{ armour.volum }}</td><td>+{{ armour.bonusCA }}</td><td>{{ armour.strenghtNeeded }}</td>
-                                    <td><span class="item-status" [class.equipped-status]="isArmourEquipped(armour)"><span></span>{{ isArmourEquipped(armour) ? 'Equipped' : 'In inventory' }}</span></td>
+                            @for (item of characterData.inventory ?? []; track item.id) {
+                                <tr><th scope="row">{{ item.name }}</th><td>{{ item.category ?? 'Adventuring gear' }}</td><td>{{ item.category ? item.volum : item.bulk }}</td><td>{{ item.category ? '+' + item.bonusCA : '-' }}</td><td>{{ item.category ? item.strenghtNeeded : '-' }}</td>
+                                    <td><span class="item-status" [class.equipped-status]="isArmourEquipped(item)"><span></span>{{ isArmourEquipped(item) ? 'Equipped' : 'In inventory' }}</span></td>
                                     <td class="item-actions">
-                                        <button class="icon-action hand-action" [class.is-equipped]="isArmourEquipped(armour)" type="button" [attr.aria-label]="isArmourEquipped(armour) ? 'Unequip ' + armour.name : 'Equip ' + armour.name" [title]="isArmourEquipped(armour) ? 'Unequip armor' : 'Equip armor'" (click)="toggleArmour($index)">
+                                        @if (item.category) { <button class="icon-action hand-action" [class.is-equipped]="isArmourEquipped(item)" type="button" [attr.aria-label]="isArmourEquipped(item) ? 'Unequip ' + item.name : 'Equip ' + item.name" [title]="isArmourEquipped(item) ? 'Unequip armor' : 'Equip armor'" (click)="toggleArmour(item)">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 11V5.8a1.45 1.45 0 0 1 2.9 0v4.4-6a1.45 1.45 0 0 1 2.9 0v6-4.7a1.45 1.45 0 0 1 2.9 0v5.1-3.1a1.45 1.45 0 0 1 2.9 0v6.2c0 4.1-2.7 7.3-6.8 7.3h-1.3c-2.1 0-3.6-.9-4.9-2.4L4 14.9a1.6 1.6 0 0 1 2.4-2.1l1.8 1.7V11Z"/></svg>
-                                        </button>
-                                        <button class="icon-action trash-action" type="button" [attr.aria-label]="'Remove ' + armour.name" title="Remove item" (click)="removeArmour($index)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
+                                        </button> } @else { <span class="icon-action-placeholder"></span> }
+                                        <button class="icon-action trash-action" type="button" [attr.aria-label]="'Remove ' + item.name" title="Remove item" (click)="removeInventoryItem(item.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
                                     </td>
                                 </tr>
                             }
-                            @for (item of characterData.itemsInventory ?? []; track $index) {
-                                <tr><th scope="row">{{ item.name }}</th><td>Adventuring gear</td><td>{{ item.bulk }}</td><td>-</td><td>-</td><td><span class="item-status"><span></span>In inventory</span></td><td class="item-actions"><span class="icon-action-placeholder"></span><button class="icon-action trash-action" type="button" [attr.aria-label]="'Remove ' + item.name" title="Remove item" (click)="removeInventoryItem($index)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></td></tr>
-                            }
                         </tbody>
                     </table>
-                    @if (!(characterData.armourInventory?.length || characterData.itemsInventory?.length)) { <p class="empty-inventory">Your inventory is empty.</p> }
+                    @if (!characterData.inventory?.length) { <p class="empty-inventory">Your inventory is empty.</p> }
                 </div>
             </section>
 
